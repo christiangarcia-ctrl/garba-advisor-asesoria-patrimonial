@@ -92,7 +92,6 @@ function renderSide(){
       h='<div class="kicker">Bienvenida</div><h2>Hoy vamos a <em>dibujar tu retiro</em>, juntos.</h2>'+
         '<div class="path3"><div><i>1</i>Entendemos qué quieres resolver</div><div><i>2</i>Vemos tu número</div><div><i>3</i>Decides el siguiente paso</div></div>'+
         '<p class="lead">Cada respuesta va construyendo tu gráfica, ahí a la derecha.</p>'+
-        '<button class="me" id="credentials"><img src="img/foto-credencial-christian.jpg" alt=""><div><b>Christian García</b><span>Asesor autorizado CNSF · Cédula G384982<br>Distribuidor autorizado Allianz</span></div></button>'+
         (original('gaImportSession')?'<button class="link" id="resumeLink">¿Retomas una sesión guardada?</button>':'')+'<div class="grow"></div><button class="go" id="start">Empecemos →</button>';
     }else if(S.q==='resumen'){
       h='<div class="kicker">'+(S.pdp?'Punto de partida':'Esto es lo que entendí')+'</div><h2>'+(S.pdp?(S.nombre?esc(S.nombre)+', esto ':'Esto ')+'es lo que <em>ya me contaste</em>.':'Esto es lo que <em>entendí de ti</em>.')+'</h2>'+
@@ -117,7 +116,6 @@ function wireSide(){
   if($('other'))$('other').onclick=()=>{$('otherField').hidden=false;$('otherText').focus()};
   if($('otherOk'))$('otherOk').onclick=()=>{if(!$('otherText').value.trim())return;S[Q[S.q].k]=$('otherText').value.trim();nextQ()};
   if($('priorityWhy'))$('priorityWhy').oninput=e=>emit('gaPriorityWhy',e.target.value);
-  if($('credentials'))$('credentials').onclick=()=>original('gaOpenCredentials')?.click();
   if($('resumeLink'))$('resumeLink').onclick=()=>{original('gaImportSession')?.click()};
   if($('start'))$('start').onclick=()=>{S.q=-1;nextQ()}; // salta lo ya contestado (Punto de Partida o sesión retomada)
   if($('toNum'))$('toNum').onclick=()=>{window.GaShell.setConfirmed(true);window.GaShell.diagnosisChecks.ready='No';document.querySelector('[data-diagnosis-check="ready"][data-value="No"]')?.click();window.GaShell.openProposal();goAct(2)};
@@ -207,6 +205,15 @@ function dudaHTML(){
 // ---------- lienzo derecho ----------
 const WHY={'No depender de mis hijos':'para no depender de mis hijos','Aprovechar el tiempo':'aprovechando el tiempo','Hoy tengo capacidad':'porque hoy tengo capacidad','Dejar de improvisar':'para dejar de improvisar'};
 function renderCanvas(){
+  // Bienvenida: las credenciales son lo primero que ve el cliente (Christian, 2026-12-08)
+  const cv=root.querySelector('.canvas'),hello=S.act===1&&S.q==='hola'&&!S.duda;
+  let cr=cv.querySelector('.cred');
+  if(!cr){cr=document.createElement('div');cr.className='cred';cr.innerHTML=
+    '<figure><img src="img/christian-reconocimientos.jpg" alt="Christian García con sus reconocimientos Allianz"><figcaption>Reconocido por Allianz por ayudar a más personas a preparar su retiro.</figcaption></figure>'+
+    '<div class="doc"><button id="credentials" type="button" aria-label="Ver mi perfil"><img src="img/cedula-cnsf-publica.jpg" alt="Cédula CNSF G384982"></button>'+
+    '<div class="ver"><img src="img/qr-verificacion-cnsf.png" alt="QR de verificación CNSF"><div><span>Cédula CNSF</span><span>Agente Allianz</span><b>19225</b></div></div></div>';
+    cv.appendChild(cr);cr.querySelector('#credentials').onclick=()=>original('gaOpenCredentials')?.click()}
+  cr.hidden=!hello;cv.classList.toggle('hello',hello);
   document.getElementById('gaLienzo')?.classList.toggle('l-reading',!!(S.duda&&S.dq!=null&&S.dq>=0));
   // tu porqué
   const w=$('why');
