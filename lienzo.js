@@ -151,20 +151,20 @@ function stepsFor(){
   const B=bonoInfo();
   const TOTAL=(65-S.edad)*12,END=Math.min(S.years*12,TOTAL),M60=(60-S.edad)*12;
   const s=[
-   {k:'Empiezas',sm:dateAt(0)+' · '+S.edad+' años',range:[0,6],t:'Hoy empiezas con <em>'+money(S.pmt)+'</em> al mes.',p:'Es lo único que decides hoy. Lo demás lo hace el tiempo.'},
-   {k:'Tu base',sm:'Mes 1 al 18',range:[0,18],t:'Los primeros <em>18 meses</em> armas tu base.',p:'Tu constancia puede ser reconocida con un bono, sujeto a las condiciones del plan. En '+dateAt(18)+' ya se abren tus opciones.'},
-   {k:'Tú decides',sm:'Desde el mes 19',range:[18,END],chips:true,t:'Después del mes 18, <em>tú decides</em>.',p:'Toca una opción:'},
+   {k:'Empiezas',sm:dateAt(0)+' · '+S.edad+' años',range:[0,6],t:'Hoy empiezas con <em>'+money(S.pmt)+'</em> al mes.',p:'Elige una aportación que puedas mantener en el tiempo.'},
+   {k:'Tu base',sm:'Mes 1 al 18',range:[0,18],t:'Tus primeras <em>18 aportaciones</em> construyen la base de tu plan.',p:'Tu constancia puede ser reconocida con un bono, sujeto a las condiciones del plan. En '+dateAt(18)+' ya se abren tus opciones.'},
+   {k:'Tú decides',sm:'Desde el mes 19',range:[18,END],chips:true,t:'A partir de tu aportación 19, <em>tú decides</em>.',p:'Tu vida puede cambiar y tu plan tiene opciones para adaptarse.'},
   ];
-  if(B)s.push({k:'Tu bono',sm:Math.round(B.pct*100)+'% del primer año',range:[0,B.creditMonth],bono:true,t:'Tu constancia se reconoce con un <em>bono de '+money(B.inicial)+'</em>.',
+  if(B)s.push({k:'Tu bono',sm:Math.round(B.pct*100)+'% del primer año',range:[0,B.creditMonth],bono:true,t:'Tu constancia puede ser reconocida con un <em>bono de '+money(B.inicial)+'</em>.',
     p:'Es el '+Math.round(B.pct*100)+'% de lo que aportas el primer año ('+money(B.annual)+'). Crece aparte y, al terminar tu plazo en '+dateAt(B.creditMonth)+', llegan a tu fondo unos <b>'+money(B.acreditado)+'</b>. Para conservarlo: cumple tus aportaciones y evita retiros fuertes; si necesitas pausar, el periodo de descanso de hasta 12 meses lo respeta.',
     fine:'Sujeto a las condiciones del plan: esquema de aportaciones cumplido y saldo promedio de al menos 50% de lo comprometido. Estimación, no garantizada.'});
-  s.push({k:'Sube y baja',sm:'Toda la inversión',range:[0,TOTAL],wave:true,t:'Tu dinero está invertido: <em>sube y baja</em>.',p:'Cuando baja, tu misma aportación compra más. Lo que cuenta es el camino completo, no un mes.'});
-  if(S.reg==='151')s.push({k:'Te devuelven',sm:'Cada año, al declarar',range:[0,END],refund:true,t:'Cada año te <em class="g">devuelven impuestos</em>.',
+  s.push({k:'Volatilidad y disciplina',sm:'Toda la inversión',range:[0,TOTAL],wave:true,t:'La volatilidad es parte del camino. <em>La disciplina es parte de la estrategia.</em>',p:'Cuando baja el precio de una participación, tu misma aportación puede comprar más participaciones. Las inversiones pueden perder valor; no hay rendimiento garantizado.'});
+  if(S.reg==='151')s.push({k:'Te devuelven',sm:'Cada año, al declarar',range:[0,END],refund:true,t:'Tu ahorro puede ayudarte a <em class="g">recuperar impuestos</em>.',
     p:S.reinv?'Unos <b>'+money(D.dev1)+'</b> el primer año. Como los vuelves a meter al plan, <b>'+mill(D.impacto65)+'</b> de lo que juntas a los 65 vienen de ahí.':'Unos <b>'+money(D.dev1)+'</b> el primer año, para ti. Si los metes al plan, tu retiro crece todavía más.',
     ing:true,fine:'Deducción sujeta a límites y requisitos fiscales; depende de tu situación como contribuyente.'});
   else if(S.reg==='93')s.push({k:'Desde los 60',sm:dateAt(M60)+' · 60 años',range:[M60-4,M60+4],at60:true,t:'Desde los 60 ya puedes <em>empezar a recibir</em>.',
     p:'Unos <b>'+money(calcMensual(D.fondo60))+'</b> al mes. Puede salir libre de impuestos si llevas 5 años en el plan.',fine:'El beneficio depende de la modalidad, los requisitos aplicables y la legislación vigente.'});
-  s.push({k:'Tu retiro',sm:dateAt(TOTAL)+' · 65 años',range:[END,TOTAL],end:true,t:'A los 65 recibes <em>'+money(calcMensual(D.fondo65))+'</em> al mes.',
+  s.push({k:'Tu retiro',sm:dateAt(TOTAL)+' · 65 años',range:[END,TOTAL],end:true,t:'A los 65 podrías recibir <em>'+money(calcMensual(D.fondo65))+'</em> al mes.',
     p:(S.edad+S.years<65?'Dejas de aportar a los '+(S.edad+S.years)+' y tu dinero sigue creciendo hasta los 65: juntas <b>':'Aportas hasta los 65 y juntas <b>')+mill(D.fondo65)+'</b>.'+(B?' Si cumples las condiciones del bono, a eso se suma <b>+'+money(calcMensual(D.fondo65)*B.a65/D.fondo65)+'</b> al mes.':''),fine:'Es una estimación. El dinero de '+(START.getFullYear()+65-S.edad)+' no vale lo mismo que el de hoy.'});
   return s;
 }
