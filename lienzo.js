@@ -269,6 +269,22 @@ function drawChart(){
     g+='</g><text x="'+((PL+W-PR)/2)+'" y="'+(PT+(base-PT)/2)+'" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#c3cde0">'+(age?'Aquí vamos a dibujar tu retiro':'Empecemos por tu edad')+'</text>';
     sv.innerHTML=g;return}
   const St=S.act===2&&!S.duda?stepsFor():[],cur=S.step?St[S.step-1]:null;
+  // Representaciones conceptuales: no alimentan el motor ni cambian sus resultados.
+  if(cur&&(cur.range[1]===18||cur.chips)){
+    const left=24,right=W-24,mid=H*.48,split=left+(right-left)*.48;
+    const label=(x,y,t,size=16,color='#001868')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" style="font-size:'+size+'px;font-weight:700;fill:'+color+'">'+t+'</text>';
+    if(cur.chips){
+      g='<rect x="'+left+'" y="'+(mid-25)+'" width="'+(split-left-5)+'" height="50" rx="12" fill="#e5ebf6"/><rect x="'+split+'" y="'+(mid-25)+'" width="'+(right-split)+'" height="50" rx="12" fill="#001868"/>';
+      g+=label((left+split)/2,mid+5,'1–18',20)+label((split+right)/2,mid+5,'19 en adelante',18,'white');
+      g+=label((left+split)/2,mid-42,'Tu base')+label((split+right)/2,mid-42,'Flexibilidad');
+      $('legend').textContent='A partir de la aportación 19 · opciones sujetas a las condiciones del contrato';
+    }else{
+      const cols=9,gap=6,cw=(right-left-gap*(cols-1))/cols,ch=Math.min(42,H*.18),top=Math.max(18,mid-ch-8);
+      for(let i=0;i<18;i++){const x=left+(i%cols)*(cw+gap),y=top+Math.floor(i/cols)*(ch+gap);g+='<rect x="'+x+'" y="'+y+'" width="'+cw+'" height="'+ch+'" rx="6" fill="'+(i===17?'#b68b36':'#001868')+'"/>'+label(x+cw/2,y+ch/2+5,String(i+1),14,'white')}
+      $('legend').textContent='18 aportaciones · construyes la base de tu plan';
+    }
+    sv.innerHTML=g;return;
+  }
   const pts=curve(),wv=wave(pts),max=Math.max(...wv,...pts)*1.15;Y=v=>PT+(base-PT)*(1-v/max);
   const path=a=>a.map((v,m)=>(m?'L':'M')+X(m).toFixed(1)+' '+Y(v).toFixed(1)).join('');
   g+='<defs><linearGradient id="lzAr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0830E8" stop-opacity=".28"/><stop offset="1" stop-color="#0830E8" stop-opacity=".02"/></linearGradient>'+
