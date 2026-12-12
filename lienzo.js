@@ -232,8 +232,8 @@ function renderCanvas(){
     if(fin<65&&!cells.some(c=>c[0]===fin))cells.push([fin,'Terminas de aportar',D.fondoPlan]);
     if(fin>65&&S.reg!=='151'){const i=(parseFloat(original('rate')?.value)||0)/100/12;cells.push([fin,'Termina tu plan',D.fondo65*Math.pow(1+i,12*(fin-65))])} // mismo crecimiento mensual sin aportaciones que usa calcAccum
     cells.sort((x,y)=>x[0]-y[0]);
-    he.innerHTML='<small>A los 65 recibes</small><b>'+money(calcMensual(D.fondo65))+'</b><span>al mes · estimado</span><div class="moments">'+cells.map(([a,l,v])=>'<div><em>'+l+'</em><strong>'+mill(v)+'</strong><i>'+a+' años · '+yearAt(a)+'</i></div>').join('')+'</div>'+(bonoInfo()?'<div class="bonus"><em>Bono de Fidelidad</em><strong>'+money(bonoInfo().acreditado)+'</strong><i>al terminar tu plazo · si cumples las condiciones del plan</i></div>':'')}
-  else{he.className='hero empty';he.innerHTML='<small>A los 65 recibes</small><b>'+(S.metaHoy?'Tu meta: '+money(S.metaHoy)+' al mes':'Tu cifra aparece aquí')+'</b><span>'+(D?'al ver tu número':S.edad?'en cuanto sepamos cuánto puedes apartar':'')+'</span>'}
+    he.innerHTML='<small>Ingreso estimado a los 65</small><b>'+money(calcMensual(D.fondo65))+'</b><span>al mes · estimado</span><div class="moments">'+cells.map(([a,l,v])=>'<div><em>'+l+'</em><strong>'+mill(v)+'</strong><i>'+a+' años · '+yearAt(a)+'</i></div>').join('')+'</div>'+(bonoInfo()?'<div class="bonus"><em>Bono de Fidelidad</em><strong>'+money(bonoInfo().acreditado)+'</strong><i>al terminar tu plazo · si cumples las condiciones del plan</i></div>':'')}
+  else{he.className='hero empty';he.innerHTML='<small>Ingreso estimado a los 65</small><b>'+(S.metaHoy?'Tu meta: '+money(S.metaHoy)+' al mes':'Tu cifra aparece aquí')+'</b><span>'+(D?'al ver tu número':S.edad?'en cuanto sepamos cuánto puedes apartar':'')+'</span>'}
   // pasos (solo en el acto 2)
   const sp=$('steps'),St=S.act===2&&!S.duda?stepsFor():[];
   sp.style.display=St.length?'':'none';sp.style.setProperty('--n',St.length);
@@ -283,10 +283,17 @@ function drawChart(){
   const area=a=>path(a)+'L'+X(TOTAL)+' '+base+'L'+X(0)+' '+base+'Z';
   const anim=!S.drawnOnce;S.drawnOnce=true;
   if(cur&&cur.range[1]===18)g+='<rect x="'+X(0)+'" y="'+PT+'" width="'+(X(18)-X(0))+'" height="'+(base-PT)+'" fill="#0830E8" opacity=".10"/>';
-  if(cur&&cur.wave){$('legend').innerHTML='<span><i class="d"></i>Lo que estimamos</span><span><i></i>Ejemplo de cómo se mueve</span>';
-    g+='<path d="'+area(wv)+'" fill="url(#lzAr)"/><path d="'+path(pts)+'" fill="none" stroke="#7d93d6" stroke-width="2.5" stroke-dasharray="7 6"/><path d="'+path(wv)+'" fill="none" stroke="#001868" stroke-width="3.5" stroke-linejoin="round"/>';
-    let best=-1,bv=0;for(let m=Math.round(END*.5);m<END-20;m++){const r=wv[m]/pts[m];if(best<0||r<bv){bv=r;best=m}}
-    if(best>0){const vx=X(best),vy=Y(wv[best]);g+='<circle cx="'+vx+'" cy="'+vy+'" r="7" fill="#0f8a5f" stroke="#fff" stroke-width="3"/><line x1="'+vx+'" x2="'+vx+'" y1="'+(vy-12)+'" y2="'+(vy-44)+'" stroke="#0f8a5f" stroke-width="1.5"/>'+callout(vx,vy-44,'Aquí baja: tu aportación compra más','la misma cantidad, más unidades','center','#0f8a5f')}
+  if(cur&&cur.wave){
+    const points=[[0,.12],[.12,.32],[.23,.23],[.35,.48],[.45,.34],[.58,.60],[.68,.49],[.81,.78],[.90,.66],[1,.88]];
+    const px=t=>PL+(W-PL-PR)*t,py=v=>base-(base-PT)*v;
+    const notes=[[1,'Apreciación','Cuando el mercado sube, tu inversión puede incrementar su valor.'],[4,'Oportunidad de acumulación','A precios más bajos, la misma aportación puede comprar más participaciones.'],[6,'Disciplina','Mantener tu estrategia ayuda a evitar decisiones impulsivas.'],[9,'Horizonte largo','El tiempo permite atravesar distintos ciclos. No garantiza ganancias.']];
+    const legend=$('legend'),initial='Ejemplo educativo · sin escala monetaria · no es una proyección ni rendimiento histórico';
+    legend.textContent=initial;
+    g='<path d="'+points.map(([t,v],i)=>(i?'L':'M')+px(t)+' '+py(v)).join(' ')+'" fill="none" stroke="#001868" stroke-width="4" stroke-linejoin="round"/>';
+    notes.forEach(([i,label,desc],n)=>{const [t,v]=points[i];g+='<g tabindex="0" role="button" aria-label="'+label+': '+desc+'" data-vol="'+n+'" style="cursor:pointer"><title>'+label+': '+desc+'</title><circle cx="'+px(t)+'" cy="'+py(v)+'" r="15" fill="#b68b36" stroke="white" stroke-width="3"/><text x="'+px(t)+'" y="'+(py(v)+5)+'" text-anchor="middle" fill="white" font-weight="700">'+(n+1)+'</text></g>'});
+    sv.innerHTML=g;
+    sv.querySelectorAll('[data-vol]').forEach(el=>{const show=()=>{const [,label,desc]=notes[Number(el.dataset.vol)];legend.textContent=label+' — '+desc+' · Ejemplo ilustrativo, no garantizado.'};el.addEventListener('mouseenter',show);el.addEventListener('focus',show);el.addEventListener('click',show);el.addEventListener('mouseleave',()=>{legend.textContent=initial});el.addEventListener('blur',()=>{legend.textContent=initial})});
+    return;
   }else{
     const dim=cur?' opacity=".22"':'';
     g+='<g'+dim+'><path class="'+(anim?'areain':'')+'" d="'+area(pts)+'" fill="url(#lzAr)"/><path id="ln" class="'+(anim?'drawing':'')+'" d="'+path(pts)+'" fill="none" stroke="#001868" stroke-width="3.5"/></g>';
