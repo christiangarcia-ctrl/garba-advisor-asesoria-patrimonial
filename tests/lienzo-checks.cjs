@@ -19,8 +19,13 @@ module.exports=async function round4({make,load,origin,output,wait}){
  assert.equal(signal.act,1);
  await shot('resumen-sin-pdp');
  await p.locator('#toNum').click();await wait(1100);assert.equal(await p.evaluate(()=>GaLienzo.act),2);
- assert(!(await p.locator('#hero').evaluate(e=>e.classList.contains('empty'))));assert(await p.locator('#svg path').count()>0,'«Ver mi número» draws the graph');
+ // Revelación progresiva: al entrar a «Tu número» (paso 0) no se muestra ningún resultado; solo la meta y el lienzo en blanco.
+ {const r=await p.evaluate(()=>({txt:document.getElementById('hero').textContent+document.getElementById('svg').textContent,f:'$'+Math.round(reportState.ingreso65).toLocaleString('es-MX'),m:Math.round(reportState.fondo65).toLocaleString('es-MX')}));
+  assert(!r.txt.includes(r.f)&&!r.txt.includes(r.m),'Step 0 must not reveal the result before the first step')}
  await shot('acto2-paso0');
+ await p.locator('#gaLienzo .step').first().click();await wait(150);
+ assert(!(await p.locator('#hero').evaluate(e=>e.classList.contains('empty'))),'First step shows the contribution');assert(await p.locator('#svg path').count()>0,'First step draws the graph');
+ await p.evaluate(()=>GaLienzo.goStep(0));
  await p.locator('#respaldo').click();assert(await p.locator('#respaldoPanel').isVisible());await shot('prototipo-respaldo');await p.locator('#closeRespaldo').click();assert.equal(await p.evaluate(()=>GaLienzo.step),0);
  await p.locator('#cReg').selectOption('151');
  const financial=await p.evaluate(()=>JSON.stringify(reportState));
