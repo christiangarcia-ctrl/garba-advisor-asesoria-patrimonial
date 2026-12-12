@@ -91,7 +91,7 @@ function renderSide(){
     if(S.q==='hola'){
       h='<div class="kicker">Bienvenida</div><h2>Hoy vamos a <em>dibujar tu retiro</em>, juntos.</h2>'+
         '<div class="path3"><div><i>1</i>Entendemos qué quieres resolver</div><div><i>2</i>Vemos tu número</div><div><i>3</i>Decides el siguiente paso</div></div>'+
-        '<p class="lead">Cada respuesta va construyendo tu gráfica, ahí a la derecha.</p>'+
+        '<p class="lead">Primero quiero conocerte y entender qué necesitas. Después revisaremos quién respalda tu plan y construiremos tu estrategia.</p>'+
         (original('gaImportSession')?'<button class="link" id="resumeLink">¿Retomas una sesión guardada?</button>':'')+'<div class="grow"></div><button class="go" id="start">Empecemos →</button>';
     }else if(S.q==='resumen'){
       h='<div class="kicker">'+(S.pdp?'Punto de partida':'Esto es lo que entendí')+'</div><h2>'+(S.pdp?(S.nombre?esc(S.nombre)+', esto ':'Esto ')+'es lo que <em>ya me contaste</em>.':'Esto es lo que <em>entendí de ti</em>.')+'</h2>'+
@@ -152,12 +152,9 @@ function stepsFor(){
   const TOTAL=(65-S.edad)*12,END=Math.min(S.years*12,TOTAL),M60=(60-S.edad)*12;
   const s=[
    {k:'Empiezas',sm:dateAt(0)+' · '+S.edad+' años',range:[0,6],t:'Hoy empiezas con <em>'+money(S.pmt)+'</em> al mes.',p:'Elige una aportación que puedas mantener en el tiempo.'},
-   {k:'Tu base',sm:'Mes 1 al 18',range:[0,18],t:'Tus primeras <em>18 aportaciones</em> construyen la base de tu plan.',p:'Tu constancia puede ser reconocida con un bono, sujeto a las condiciones del plan. En '+dateAt(18)+' ya se abren tus opciones.'},
+   {k:'Tu base',sm:'Mes 1 al 18',range:[0,18],t:'Tus primeras <em>18 aportaciones</em> construyen la base de tu plan.',p:'En '+dateAt(18)+' ya se abren tus opciones.'},
    {k:'Tú decides',sm:'Desde el mes 19',range:[18,END],chips:true,t:'A partir de tu aportación 19, <em>tú decides</em>.',p:'Tu vida puede cambiar y tu plan tiene opciones para adaptarse.'},
   ];
-  if(B)s.push({k:'Tu bono',sm:Math.round(B.pct*100)+'% del primer año',range:[0,B.creditMonth],bono:true,t:'Tu constancia puede ser reconocida con un <em>bono de '+money(B.inicial)+'</em>.',
-    p:'Es el '+Math.round(B.pct*100)+'% de lo que aportas el primer año ('+money(B.annual)+'). Crece aparte y, al terminar tu plazo en '+dateAt(B.creditMonth)+', llegan a tu fondo unos <b>'+money(B.acreditado)+'</b>. Para conservarlo: cumple tus aportaciones y evita retiros fuertes; si necesitas pausar, el periodo de descanso de hasta 12 meses lo respeta.',
-    fine:'Sujeto a las condiciones del plan: esquema de aportaciones cumplido y saldo promedio de al menos 50% de lo comprometido. Estimación, no garantizada.'});
   s.push({k:'Volatilidad y disciplina',sm:'Toda la inversión',range:[0,TOTAL],wave:true,t:'La volatilidad es parte del camino. <em>La disciplina es parte de la estrategia.</em>',p:'Cuando baja el precio de una participación, tu misma aportación puede comprar más participaciones. Las inversiones pueden perder valor; no hay rendimiento garantizado.'});
   if(S.reg==='151')s.push({k:'Te devuelven',sm:'Cada año, al declarar',range:[0,END],refund:true,t:'Tu ahorro puede ayudarte a <em class="g">recuperar impuestos</em>.',
     p:S.reinv?'Unos <b>'+money(D.dev1)+'</b> el primer año. Como los vuelves a meter al plan, <b>'+mill(D.impacto65)+'</b> de lo que juntas a los 65 vienen de ahí.':'Unos <b>'+money(D.dev1)+'</b> el primer año, para ti. Si los metes al plan, tu retiro crece todavía más.',
@@ -166,6 +163,9 @@ function stepsFor(){
     p:'Unos <b>'+money(calcMensual(D.fondo60))+'</b> al mes. Puede salir libre de impuestos si llevas 5 años en el plan.',fine:'El beneficio depende de la modalidad, los requisitos aplicables y la legislación vigente.'});
   s.push({k:'Tu retiro',sm:dateAt(TOTAL)+' · 65 años',range:[END,TOTAL],end:true,t:'A los 65 podrías recibir <em>'+money(calcMensual(D.fondo65))+'</em> al mes.',
     p:(S.edad+S.years<65?'Dejas de aportar a los '+(S.edad+S.years)+' y tu dinero sigue creciendo hasta los 65: juntas <b>':'Aportas hasta los 65 y juntas <b>')+mill(D.fondo65)+'</b>.'+(B?' Si cumples las condiciones del bono, a eso se suma <b>+'+money(calcMensual(D.fondo65)*B.a65/D.fondo65)+'</b> al mes.':''),fine:'Es una estimación. El dinero de '+(START.getFullYear()+65-S.edad)+' no vale lo mismo que el de hoy.'});
+  if(B)s.push({k:'Tu bono',sm:Math.round(B.pct*100)+'% del primer año',range:[0,B.creditMonth],bono:true,t:'Tu constancia puede ser reconocida con un <em>bono de '+money(B.inicial)+'</em>.',
+    p:'Es el '+Math.round(B.pct*100)+'% de lo que aportas el primer año ('+money(B.annual)+'). Crece aparte y, al terminar tu plazo en '+dateAt(B.creditMonth)+', llegan a tu fondo unos <b>'+money(B.acreditado)+'</b>. Para conservarlo: cumple tus aportaciones y evita retiros fuertes; si necesitas pausar, el periodo de descanso de hasta 12 meses lo respeta.',
+    fine:'Sujeto a las condiciones del plan: esquema de aportaciones cumplido y saldo promedio de al menos 50% de lo comprometido. Estimación, no garantizada.'});
   return s;
 }
 function numSide(){
