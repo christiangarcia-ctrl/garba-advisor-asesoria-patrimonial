@@ -30,7 +30,7 @@ module.exports=async function round4({make,load,origin,output,wait}){
  await p.locator('#cReg').selectOption('151');
  const financial=await p.evaluate(()=>JSON.stringify(reportState));
  const stepBy=async label=>{await p.locator('#gaLienzo .step').filter({hasText:label}).click();await wait(150)};
- await stepBy('Tu base');assert.equal(await p.locator('#svg path').count(),54);assert((await p.locator('#legend').textContent()).includes('no del saldo'));await shot('prototipo-base');
+ await stepBy('Tu base');assert.equal(await p.locator('#svg [data-seal]').count(),18,'Eighteen equal seals, no ascending bars');assert((await p.locator('#legend').textContent()).includes('no del saldo'));await shot('prototipo-base');
  await stepBy('Tú decides');assert.equal(await p.locator('#svg [data-flex]').count(),5);await p.locator('#svg [data-flex="0"]').click();assert(await p.locator('[data-chip="0"]').evaluate(e=>e.classList.contains('on')));assert((await p.locator('#legend').textContent()).includes('19 en adelante'));await wait(120);{const d=await p.locator('#detail').textContent();assert(d.includes('Pausar')&&d.includes('CG 3.7 y 3.8')&&d.includes('periodo de descanso de hasta 12 meses'),'Flex detail cites the verified contract clause');
   for(let i=0;i<5;i++){await p.locator('#svg [data-flex="'+i+'"]').click();await wait(120);assert((await p.locator('#detail').textContent()).includes('CG'),'Every flex option shows its clause')}
   await p.locator('#svg [data-flex="4"]').click();await wait(120);assert((await p.locator('#detail').textContent()).includes('50 % del fondo disponible para retiro'),'Loan limit matches CG 3.16');assert(!(await p.locator('#gaLienzo').textContent()).includes('saldo comprometido'),'No outdated loan wording')}

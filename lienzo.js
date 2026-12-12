@@ -295,9 +295,12 @@ function drawChart(){
       options.forEach(([x,y],i)=>{const on=S.chip===i;g+='<g data-flex="'+i+'" tabindex="0" role="button" aria-label="'+esc(CHIPS[i][1])+'" style="cursor:pointer"><circle cx="'+x+'" cy="'+y+'" r="25" fill="'+(on?'#b28b48':'#224663')+'" stroke="#d9b875"/>'+label(x,y+7,CHIPS[i][0],23)+label(x,y+44,i===2?'Ajustar aportación':CHIPS[i][1],14)+'</g>'});
       $('legend').textContent='19 en adelante · opciones sujetas a condiciones contractuales';
     }else{
-      g+=label(310,28,'Compromiso inicial',23,'#efd39b');
-      for(let i=0;i<18;i++){const col=i%6,row=Math.floor(i/6),x=100+col*65+row*15,y=145-row*28;g+='<g><path d="M'+x+' '+y+' l55 0 22 -13 -55 0 Z" fill="'+(i===17?'#efd39b':'#7193ad')+'"/><path d="M'+x+' '+y+' h55 v24 h-55 Z" fill="'+(i===17?'#b28b48':'#315b7c')+'"/><path d="M'+(x+55)+' '+y+' l22 -13 v24 l-22 13 Z" fill="#173952"/>'+label(x+27,y+17,String(i+1),12)+'</g>'}
-      g+=label(310,220,'18 aportaciones · una etapa de compromiso',19)+label(310,250,'Desde la aportación 19: opciones de adaptación',16,'#efd39b');
+      g+=label(310,40,'Compromiso inicial',24,'#efd39b');
+      for(let i=0;i<18;i++){const x=34+i*32.4,last=i===17;g+='<g data-seal="'+i+'" class="seal" style="animation-delay:'+(i*70)+'ms"><circle cx="'+x+'" cy="140" r="14.5" fill="'+(last?'url(#sealG)':'url(#sealB)')+'" stroke="'+(last?'#f6e2b4':'#7fa1bb')+'" stroke-width="1.5"/>'+label(x,145,String(i+1),11.5,last?'#10263d':'#e5edf5')+'</g>'}
+      g='<defs><radialGradient id="sealB" cx="35%" cy="30%"><stop offset="0" stop-color="#4d7da0"/><stop offset="1" stop-color="#1c4160"/></radialGradient><radialGradient id="sealG" cx="35%" cy="30%"><stop offset="0" stop-color="#f6e2b4"/><stop offset="1" stop-color="#b68b36"/></radialGradient></defs>'+g;
+      g+='<rect x="19" y="176" width="'+(18*32.4-4)+'" height="8" rx="4" fill="#d9b875"/><rect x="'+(19+18*32.4)+'" y="176" width="'+(600-19-18*32.4)+'" height="8" rx="4" fill="#35546d"/>';
+      g+=label(19+9*32.4-2,212,'Compromiso: aportaciones 1 a 18',17)+label(19+18*32.4+(600-19-18*32.4)/2,212,'19 en adelante',15,'#efd39b');
+      g+=label(310,262,'Desde la aportación 19: tú decides',22,'#efd39b')+label(310,292,'Estas 18 aportaciones se mantienen invertidas; la etapa abre tus opciones.',14,'#b7c8d8');
       $('legend').textContent='Representación de la estructura del plan, no del saldo ni del rendimiento.';
     }
     sv.innerHTML=g+'</g>';

@@ -155,3 +155,36 @@ body.ga-lienzo{background:#0a1b2d}
 #gaLienzo svg [data-vol]:focus,#gaLienzo svg [data-flex]:focus{outline:none}
 #gaLienzo svg [data-flex]:focus-visible circle{stroke:#fff;stroke-width:3}
 #gaLienzo .legend:not(:empty){min-height:3em}
+
+/* ===== Cabecera integrada al escenario + movimiento moderno ===== */
+#gaLienzo .top{background:linear-gradient(180deg,#10263d,#0b1d31);border-bottom:2px solid #b89550}
+#gaLienzo .top img{background:#fff;border-radius:10px;padding:5px 9px;height:38px;box-sizing:content-box}
+#gaLienzo .who{border-left-color:#35546d}
+#gaLienzo .who b{color:#f3f6f9}
+#gaLienzo .who span{color:#a9bccd}
+#gaLienzo .act{color:#8fa8bd}
+#gaLienzo .act i{background:#1d3b57;color:#c9d8e6}
+#gaLienzo .act.done{color:#e5edf5}
+#gaLienzo .act.done i{background:#b68b36;color:#10263d}
+#gaLienzo .act.on{background:linear-gradient(180deg,#e9cd8f,#b68b36);color:#10263d}
+#gaLienzo .act.on i{background:#10263d;color:#f1d59c}
+#gaLienzo .duda{background:transparent;color:#f1d59c;border:1.5px solid #b89550}
+#gaLienzo .duda:hover,#gaLienzo .duda.on{background:#b8955026}
+#gaLienzo details summary{color:#f1d59c}
+#gaLienzo .menu{background:#fff}
+#gaLienzo .why,#gaLienzo .hero{box-shadow:inset 0 1px 0 #ffffff26,0 10px 30px #00000045}
+/* Movimiento: entradas suaves en cada cambio de paso y respuesta al cursor */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+#gaLienzo .chart svg>*{animation:fadein .5s ease both}
+#gaLienzo .chart .detail{animation:rise .35s cubic-bezier(.2,.7,.2,1) both}
+#gaLienzo .seal{animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both;transform-box:fill-box;transform-origin:center}
+#gaLienzo .hero b{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+#gaLienzo .step,#gaLienzo .act,#gaLienzo .duda,#gaLienzo .chip,#gaLienzo .opt{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
+#gaLienzo .step:hover{transform:translateY(-3px);box-shadow:0 8px 18px #00000050}
+#gaLienzo .chip:hover,#gaLienzo .opt:hover{transform:translateY(-1px)}
+#gaLienzo svg [data-flex]{transition:transform .2s ease;transform-box:fill-box;transform-origin:center}
+#gaLienzo svg [data-flex]:hover{transform:scale(1.1)}
+#gaLienzo svg [data-flex] circle{transition:fill .2s ease}
+#gaLienzo .detail.vol button{transition:transform .18s ease,background .18s ease,border-color .18s ease}
+#gaLienzo .detail.vol button:hover{transform:translateY(-3px)}
