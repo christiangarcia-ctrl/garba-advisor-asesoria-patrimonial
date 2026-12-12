@@ -188,3 +188,10 @@ body.ga-lienzo{background:#0a1b2d}
 #gaLienzo svg [data-flex] circle{transition:fill .2s ease}
 #gaLienzo .detail.vol button{transition:transform .18s ease,background .18s ease,border-color .18s ease}
 #gaLienzo .detail.vol button:hover{transform:translateY(-3px)}
+/* Ronda 6: tipografía y detalle */
+#gaLienzo .hero b,#gaLienzo .hero .moments strong{text-shadow:0 0 18px #d9b87555;font-weight:800;letter-spacing:-.01em}
+#gaLienzo .hero .moments strong{color:#f1d59c}
+#gaLienzo .why q{font-weight:600;letter-spacing:-.005em}
+#gaLienzo .why q::before{content:"“";color:#d9b875;font-size:1.6em;line-height:0;vertical-align:-.28em;margin-right:4px}
+#gaLienzo .why q::after{content:"”";color:#d9b875}
+#gaLienzo .why,#gaLienzo .hero{backdrop-filter:blur(10px) saturate(1.2)}

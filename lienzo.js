@@ -278,6 +278,8 @@ function drawChart(){
     Y=v=>base;g+='<g class="axis"><line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+base+'" y2="'+base+'" style="stroke:#6d8aa3"/>';
     if(age){g+='<text x="'+X(0)+'" y="'+(base+22)+'">Hoy · '+age+' años</text><text x="'+X(TOTAL)+'" y="'+(base+22)+'" text-anchor="end">65 años</text>';
       g+='<text x="'+((PL+W-PR)/2)+'" y="'+(base+(W<520?46:22))+'" text-anchor="middle" style="font-weight:800;fill:#f1d59c">'+(65-age)+' años para construir tu retiro</text>';
+      if(age<60){const x60=X((60-age)*12);g+='<line x1="'+x60+'" x2="'+x60+'" y1="'+(base-46)+'" y2="'+base+'" style="stroke:#6d8aa3;stroke-dasharray:3 5"/><text x="'+x60+'" y="'+(base-54)+'" text-anchor="middle" style="fill:#8fa8bd;font-size:13px">60 años</text>'}
+      g+='<line x1="'+X(TOTAL)+'" x2="'+X(TOTAL)+'" y1="'+(base-46)+'" y2="'+base+'" style="stroke:#d9b875;stroke-dasharray:3 5;opacity:.7"/>';
       g+='<circle cx="'+X(0)+'" cy="'+base+'" r="8" fill="#d9b875" stroke="#fff" stroke-width="3"/><circle cx="'+X(TOTAL)+'" cy="'+base+'" r="8" fill="#0d2136" stroke="#d9b875" stroke-width="3"/>'}
     g+='</g><text x="'+((PL+W-PR)/2)+'" y="'+(PT+(base-PT)/2)+'" text-anchor="middle" style="font-size:'+(W<520?16:22)+'px;font-weight:700;fill:#8fa8bd">'+(age?'Aquí vamos a dibujar tu retiro':'Empecemos por tu edad')+'</text>';
     sv.innerHTML=g;return}

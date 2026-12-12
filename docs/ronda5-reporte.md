@@ -34,3 +34,16 @@ Base: `57c873f` (conservado). Motor financiero, fórmulas, tasas, bono.js, PDF y
 
 ## Rollback
 `git reset --hard 57c873f` (o `ace829a` para el estado previo a la sesión).
+
+## Tanda visual final (local, sin push)
+- Cabecera oscura integrada (logo en pastilla clara, sin reducir tamaño; paso activo y botones en dorado).
+- «Tu base»: 18 sellos iguales escalonados; sin barras ascendentes ni saldo.
+- Movimiento: aparición por opacidad, hover en pasos, opciones y tarjetas; respeta `prefers-reduced-motion`.
+- Lienzo vacío con línea de tiempo y marcas a los 60 y 65 años, sin montos.
+- Tipografía: cifras doradas con brillo leve, comilla dorada en «Tu porqué».
+- Sin tocar lógica financiera: 7 escenarios idénticos al baseline `d7b2de1`.
+
+## No hecho (registrado)
+- «Ajustar escenario» colapsable e iconos lineales dibujados (requieren reescribir pruebas que llenan los campos directamente; no bloquean la asesoría).
+- Prueba en Meet real o con personas; abrir el comunicado original de AM Best.
+- CG del Art. 93 no revisadas cláusula por cláusula.
