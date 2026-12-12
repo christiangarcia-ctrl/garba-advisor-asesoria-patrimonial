@@ -25,8 +25,8 @@ module.exports=async function round4({make,load,origin,output,wait}){
  await p.locator('#cReg').selectOption('151');
  const financial=await p.evaluate(()=>JSON.stringify(reportState));
  const stepBy=async label=>{await p.locator('#gaLienzo .step').filter({hasText:label}).click();await wait(150)};
- await stepBy('Tu base');assert.equal(await p.locator('#svg rect').count(),18);await shot('prototipo-base');
- await stepBy('Tú decides');assert((await p.locator('#svg').textContent()).includes('19 en adelante'));await shot('prototipo-flexibilidad');
+ await stepBy('Tu base');assert.equal(await p.locator('#svg path').count(),54);assert((await p.locator('#legend').textContent()).includes('no del saldo'));await shot('prototipo-base');
+ await stepBy('Tú decides');assert.equal(await p.locator('#svg [data-flex]').count(),5);await p.locator('#svg [data-flex="0"]').click();assert(await p.locator('[data-chip="0"]').evaluate(e=>e.classList.contains('on')));assert((await p.locator('#legend').textContent()).includes('19 en adelante'));await shot('prototipo-flexibilidad');
  await stepBy('Volatilidad y disciplina');assert.equal(await p.locator('#svg [data-vol]').count(),4);await p.locator('#svg [data-vol="1"]').focus();assert((await p.locator('#legend').textContent()).includes('Oportunidad de acumulación'));await shot('prototipo-volatilidad');
  await stepBy('Te devuelven');assert((await p.locator('#svg').textContent()).includes('Recuperación fiscal estimada'));await shot('prototipo-fiscal');
  assert.equal(await p.evaluate(()=>JSON.stringify(reportState)),financial,'Presentation navigation must not alter reportState');
