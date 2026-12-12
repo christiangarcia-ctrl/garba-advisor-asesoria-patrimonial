@@ -71,7 +71,7 @@ function renderTop(){
   $('acts').innerHTML=A.map((a,i)=>'<button class="act'+(S.act===i+1?' on':S.act>i+1?' done':'')+'" data-a="'+(i+1)+'"><i>'+(S.act>i+1?'✓':i+1)+'</i>'+a[0]+'</button>').join('');
   $('acts').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>goAct(+b.dataset.a));
   $('duda').classList.toggle('on',S.duda);
-  $('respaldo').onclick=()=>{let panel=$('respaldoPanel');if(!panel){panel=document.createElement('dialog');panel.id='respaldoPanel';panel.style.cssText='max-width:720px;width:90%;padding:32px;border:1px solid #d6e0f2;border-radius:16px;color:#001868;background:white';panel.innerHTML='<h2>¿Qué respalda tu dinero?</h2><p>Tu contrato es directamente con Allianz México.</p><div style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0"><div style="flex:1;min-width:140px;background:#eef2fa;padding:12px;border-radius:10px"><strong style="font-size:28px">97 millones</strong><p>Clientes del grupo · cierre 2025</p></div><div style="flex:1;min-width:140px;background:#eef2fa;padding:12px;border-radius:10px"><strong style="font-size:28px">Casi 70</strong><p>Países · grupo Allianz</p></div><div style="flex:1;min-width:140px;background:#eef2fa;padding:12px;border-radius:10px"><strong style="font-size:28px">A+</strong><p>Fortaleza financiera superior · Allianz México · AM Best, 27/03/2026</p></div></div><p style="font-size:12px">Fuentes: <a href="https://www.allianz.com/en/about-us/company/at-a-glance.html" target="_blank" rel="noopener noreferrer">Allianz Group</a> · <a href="https://www.ambest.com/latinamerica/pdfs/032704ALLIANZMEXICO.pdf" target="_blank" rel="noopener noreferrer">AM Best</a>. Las calificaciones pueden cambiar.</p><div style="display:grid;gap:16px;font-size:20px"><div><b>Contratación directa</b><p>Yo soy tu asesor. No recibo ni administro tus aportaciones.</p></div><div><b>Supervisión y solvencia</b><p>Las aseguradoras en México están sujetas a supervisión de la CNSF y a requisitos de reservas y capital.</p></div><div><b>Protección y rendimiento</b><p>El respaldo institucional no significa que el rendimiento de las inversiones esté garantizado. Los derechos y condiciones dependen de tu contrato.</p></div></div><button id="closeRespaldo" class="go">Volver a la asesoría</button>';root.append(panel);$('closeRespaldo').onclick=()=>panel.close()}panel.showModal()};
+  $('respaldo').onclick=()=>{let panel=$('respaldoPanel');if(!panel){panel=document.createElement('dialog');panel.id='respaldoPanel';panel.style.cssText='max-width:720px;width:90%;padding:32px;border:1px solid #d6e0f2;border-radius:16px;color:#001868;background:white';panel.innerHTML='<h2>¿Qué respalda tu dinero?</h2><p>Tu contrato es directamente con Allianz México.</p><div style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0"><div style="flex:1;min-width:140px;background:#eef2fa;padding:12px;border-radius:10px"><strong style="font-size:28px">97 millones</strong><p>Clientes del grupo · cierre 2025</p></div><div style="flex:1;min-width:140px;background:#eef2fa;padding:12px;border-radius:10px"><strong style="font-size:28px">Casi 70</strong><p>Países · grupo Allianz</p></div><div style="flex:1;min-width:140px;background:#eef2fa;padding:12px;border-radius:10px"><strong style="font-size:28px">A+</strong><p>Fortaleza financiera superior · Allianz México · AM Best, 27/03/2026</p></div></div><p style="font-size:12px">Fuentes: <a href="https://www.allianz.com/en/about-us/company/at-a-glance.html" target="_blank" rel="noopener noreferrer">Allianz Group</a> · <a href="https://www.ambest.com/" target="_blank" rel="noopener noreferrer">AM Best</a>. Las calificaciones pueden cambiar.</p><div style="display:grid;gap:16px;font-size:20px"><div><b>Contratación directa</b><p>Yo soy tu asesor. No recibo ni administro tus aportaciones.</p></div><div><b>Supervisión y solvencia</b><p>Las aseguradoras en México están sujetas a supervisión de la CNSF y a requisitos de reservas y capital.</p></div><div><b>Protección y rendimiento</b><p>El respaldo institucional no significa que el rendimiento de las inversiones esté garantizado. Los derechos y condiciones dependen de tu contrato.</p></div></div><button id="closeRespaldo" class="go">Volver a la asesoría</button>';root.append(panel);$('closeRespaldo').onclick=()=>panel.close()}panel.showModal()};
 }
 function goAct(a){
   if(a>1&&!(S.edad&&S.pmt)){ // atajo: sin datos todavía, se piden ahí mismo
@@ -240,7 +240,7 @@ function renderCanvas(){
   else{he.className='hero empty';he.innerHTML='<small>Ingreso estimado a los 65</small><b>'+(S.metaHoy?'Tu meta: '+money(S.metaHoy)+' al mes':'Tu cifra aparece aquí')+'</b><span>'+(D?'al ver tu número':S.edad?'en cuanto sepamos cuánto puedes apartar':'')+'</span>'}
   const active=S.act===2?stepsFor()[S.step-1]:null;
   if(D&&S.act===2&&active&&!active.end&&!active.bono){he.innerHTML='<small>Aportación mensual</small><b>'+money(S.pmt)+'</b><span>Tu estrategia · '+S.years+' años</span>';}else if(!active?.bono){he.querySelector('.bonus')?.remove()}
-  root.classList.toggle('conceptual',!!(active&&(active.chips||active.range[1]===18)));
+  root.classList.toggle('conceptual',!!(active&&(active.chips||active.refund||active.wave||active.range[1]===18)));
   // pasos (solo en el acto 2)
   const sp=$('steps'),St=S.act===2&&!S.duda?stepsFor():[];
   sp.style.display=St.length?'':'none';sp.style.setProperty('--n',St.length);
@@ -297,13 +297,13 @@ function drawChart(){
     return;
   }
   if(cur&&cur.refund){
-    const x=W/2, w=Math.min(W-32,440), y=Math.max(12,H*.08), h=Math.min(58,H*.22);
-    const card=(yy,title,value,fill)=>'<rect x="'+(x-w/2)+'" y="'+yy+'" width="'+w+'" height="'+h+'" rx="10" fill="'+fill+'"/><text x="'+x+'" y="'+(yy+h*.36)+'" text-anchor="middle" fill="white" font-size="13">'+title+'</text><text x="'+x+'" y="'+(yy+h*.78)+'" text-anchor="middle" fill="white" font-size="19" font-weight="700">'+value+'</text>';
-    g=card(y,'Tu aportación mensual',money(S.pmt),'#001868');
-    g+='<text x="'+x+'" y="'+(y+h+19)+'" text-anchor="middle" fill="#001868" font-size="20">↓</text>';
-    g+=card(y+h+24,'Recuperación fiscal estimada · primer año',money(D.dev1),'#12684f');
-    g+='<text x="'+x+'" y="'+(y+2*h+43)+'" text-anchor="middle" fill="#001868" font-size="14" font-weight="700">'+(S.reinv?'Reinvertir en tu plan':'Disponible para ti')+'</text>';
-    $('legend').textContent='Art. 151 · estimación del motor actual · sujeta a requisitos y situación fiscal';
+    const scale=Math.min(W/660,H/300),tx=(W-660*scale)/2,ty=(H-300*scale)/2;
+    const label=(x,y,t,size=16,c='#e5edf5')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" font-weight="600" fill="'+c+'">'+t+'</text>';
+    g='<g transform="translate('+tx+' '+ty+') scale('+scale+')">';
+    g+=label(330,32,'Tu ahorro y tu declaración anual',22,'#efd39b');
+    [[110,'Aportación mensual',money(S.pmt)],[330,'Recuperación fiscal estimada',money(D.dev1)],[550,S.reinv?'Reinvertir en tu plan':'Disponible para ti',S.reinv?'Reinversión':'Liquidez']].forEach(([x,t,v],i)=>{g+='<rect x="'+(x-98)+'" y="90" width="196" height="112" rx="14" fill="#224663" stroke="#7894ab"/>'+label(x,120,t,12)+label(x,165,v,24,'#efd39b');if(i<2)g+=label(x+110,151,'›',26,'#efd39b')});
+    g+=label(330,245,'Estimación del primer año · Art. 151',16)+'</g>';
+    $('legend').textContent='Sujeto a límites, requisitos y situación fiscal individual.';
     sv.innerHTML=g;return;
   }
   const pts=curve(),wv=wave(pts),max=Math.max(...wv,...pts)*1.15;Y=v=>PT+(base-PT)*(1-v/max);
@@ -324,10 +324,10 @@ function drawChart(){
   if(cur&&cur.wave){
     const points=[[0,.12],[.12,.32],[.23,.23],[.35,.48],[.45,.34],[.58,.60],[.68,.49],[.81,.78],[.90,.66],[1,.88]];
     const px=t=>PL+(W-PL-PR)*t,py=v=>base-(base-PT)*v;
-    const notes=[[1,'Apreciación','Cuando el mercado sube, tu inversión puede incrementar su valor.'],[4,'Oportunidad de acumulación','A precios más bajos, la misma aportación puede comprar más participaciones.'],[6,'Disciplina','Mantener tu estrategia ayuda a evitar decisiones impulsivas.'],[9,'Horizonte largo','El tiempo permite atravesar distintos ciclos. No garantiza ganancias.']];
+    const notes=[[1,'Apreciación','Cuando el mercado sube, tu inversión puede incrementar su valor.'],[4,'Oportunidad de acumulación','Ejemplo: $3,000 a $100 compran 30 participaciones; a $80 compran 37.5, antes de cargos.'],[6,'Disciplina','Mantener tu estrategia ayuda a evitar decisiones impulsivas.'],[9,'Horizonte largo','El tiempo permite atravesar distintos ciclos. No garantiza ganancias.']];
     const legend=$('legend'),initial='Ejemplo educativo · sin escala monetaria · no es una proyección ni rendimiento histórico';
     legend.textContent=initial;
-    g='<path d="'+points.map(([t,v],i)=>(i?'L':'M')+px(t)+' '+py(v)).join(' ')+'" fill="none" stroke="#001868" stroke-width="4" stroke-linejoin="round"/>';
+    g='<path d="'+points.map(([t,v],i)=>(i?'L':'M')+px(t)+' '+py(v)).join(' ')+'" fill="none" stroke="#a9c8e0" stroke-width="4" stroke-linejoin="round"/>';
     notes.forEach(([i,label,desc],n)=>{const [t,v]=points[i];g+='<g tabindex="0" role="button" aria-label="'+label+': '+desc+'" data-vol="'+n+'" style="cursor:pointer"><title>'+label+': '+desc+'</title><circle cx="'+px(t)+'" cy="'+py(v)+'" r="15" fill="#b68b36" stroke="white" stroke-width="3"/><text x="'+px(t)+'" y="'+(py(v)+5)+'" text-anchor="middle" fill="white" font-weight="700">'+(n+1)+'</text></g>'});
     sv.innerHTML=g;
     sv.querySelectorAll('[data-vol]').forEach(el=>{const show=()=>{const [,label,desc]=notes[Number(el.dataset.vol)];legend.textContent=label+' — '+desc+' · Ejemplo ilustrativo, no garantizado.'};el.addEventListener('mouseenter',show);el.addEventListener('focus',show);el.addEventListener('click',show);el.addEventListener('mouseleave',()=>{legend.textContent=initial});el.addEventListener('blur',()=>{legend.textContent=initial})});
