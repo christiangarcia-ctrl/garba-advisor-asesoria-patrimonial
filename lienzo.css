@@ -195,3 +195,7 @@ body.ga-lienzo{background:#0a1b2d}
 #gaLienzo .why q::before{content:"“";color:#d9b875;font-size:1.6em;line-height:0;vertical-align:-.28em;margin-right:4px}
 #gaLienzo .why q::after{content:"”";color:#d9b875}
 #gaLienzo .why,#gaLienzo .hero{backdrop-filter:blur(10px) saturate(1.2)}
+/* Ronda 6: el campo numérico nunca colapsa en paneles angostos */
+#gaLienzo .big{flex-wrap:wrap}
+#gaLienzo .big input{flex:1 1 110px;min-width:110px;width:auto}
+#gaLienzo .big span{flex:0 1 auto}

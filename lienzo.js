@@ -298,10 +298,10 @@ function drawChart(){
       $('legend').textContent='19 en adelante · opciones sujetas a condiciones contractuales';
     }else{
       g+=label(310,40,'Compromiso inicial',24,'#efd39b');
-      for(let i=0;i<18;i++){const x=34+i*32.4,last=i===17;g+='<g data-seal="'+i+'" class="seal" style="animation-delay:'+(i*70)+'ms"><circle cx="'+x+'" cy="140" r="14.5" fill="'+(last?'url(#sealG)':'url(#sealB)')+'" stroke="'+(last?'#f6e2b4':'#7fa1bb')+'" stroke-width="1.5"/>'+label(x,145,String(i+1),11.5,last?'#10263d':'#e5edf5')+'</g>'}
+      for(let i=0;i<18;i++){const x=34+i*28,last=i===17;g+='<g data-seal="'+i+'" class="seal" style="animation-delay:'+(i*70)+'ms"><circle cx="'+x+'" cy="140" r="12.5" fill="'+(last?'url(#sealG)':'url(#sealB)')+'" stroke="'+(last?'#f6e2b4':'#7fa1bb')+'" stroke-width="1.5"/>'+label(x,145,String(i+1),10.5,last?'#10263d':'#e5edf5')+'</g>'}
       g='<defs><radialGradient id="sealB" cx="35%" cy="30%"><stop offset="0" stop-color="#4d7da0"/><stop offset="1" stop-color="#1c4160"/></radialGradient><radialGradient id="sealG" cx="35%" cy="30%"><stop offset="0" stop-color="#f6e2b4"/><stop offset="1" stop-color="#b68b36"/></radialGradient></defs>'+g;
-      g+='<rect x="19" y="176" width="'+(18*32.4-4)+'" height="8" rx="4" fill="#d9b875"/><rect x="'+(19+18*32.4)+'" y="176" width="'+(600-19-18*32.4)+'" height="8" rx="4" fill="#35546d"/>';
-      g+=label(19+9*32.4-2,212,'Compromiso: aportaciones 1 a 18',17)+label(19+18*32.4+(600-19-18*32.4)/2,212,'19 en adelante',15,'#efd39b');
+      g+='<rect x="19" y="176" width="'+(18*28-4)+'" height="8" rx="4" fill="#d9b875"/><rect x="'+(19+18*28)+'" y="176" width="'+(600-19-18*28)+'" height="8" rx="4" fill="#35546d"/>';
+      g+=label(19+9*28-2,212,'Compromiso: aportaciones 1 a 18',17)+label(19+18*28+(600-19-18*28)/2,212,'19 en adelante',15,'#efd39b');
       g+=label(310,262,'Desde la aportación 19: tú decides',22,'#efd39b')+label(310,292,'Estas 18 aportaciones se mantienen invertidas; la etapa abre tus opciones.',14,'#b7c8d8');
       $('legend').textContent='Representación de la estructura del plan, no del saldo ni del rendimiento.';
     }
