@@ -1,7 +1,7 @@
 name: Validacion asesoria 3 actos
 on:
   push:
-    branches: [asesoria-3-actos]
+    branches: [asesoria-3-actos, prototipo-asesoria-integral]
   workflow_dispatch:
 jobs:
   validation:
@@ -19,7 +19,7 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Prepare baseline
-        run: git worktree add /tmp/garba-advisor-baseline origin/main
+        run: git worktree add /tmp/garba-advisor-baseline d7b2de1588cfb312cb2e17a4aafa8eb49fe8f6af
       - name: Run regression and captures
         env:
           ADVISOR_BASELINE: /tmp/garba-advisor-baseline
