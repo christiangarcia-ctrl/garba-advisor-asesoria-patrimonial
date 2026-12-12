@@ -1,7 +1,7 @@
 /* Ronda 4. Presentation adapted verbatim from docs/maqueta/lienzo.html. */
 (function(){
 'use strict';
-const root=document.createElement('section');root.id='gaLienzo';root.hidden=true;root.innerHTML='\n<div class="top">\n  <img src="img/logo-garba.png" alt="GarBa">\n  <div class="who"><b id="tName">Tu plan de retiro</b><span>Asesoría con Christian García · Distribuidor autorizado Allianz</span></div>\n  <div class="acts" id="acts"></div>\n  <button class="duda" id="respaldo">Respaldo Allianz</button>\n  <button class="duda" id="duda">¿Tienes una duda?</button>\n  <details id="lMenu"><summary aria-label="Menú del asesor">⋯</summary><div class="menu" id="lMenuItems"></div></details>\n</div>\n<main class="stage">\n  <aside class="side" id="side"></aside>\n  <section class="canvas">\n    <div class="headrow">\n      <div class="why" id="why"></div>\n      <div class="hero" id="hero"></div>\n    </div>\n    <div class="chart"><div class="legend" id="legend"></div><svg id="svg" aria-label="Tu retiro"></svg>\n      <div class="disc">Gráfica ilustrativa, sin escala de rendimiento ni garantía de crecimiento. Las inversiones pueden apreciarse o depreciarse.</div></div>\n    <div class="steps" id="steps"></div>\n  </section>\n</main>\n';document.body.append(root);
+const root=document.createElement('section');root.id='gaLienzo';root.hidden=true;root.innerHTML='\n<div class="top">\n  <img src="img/logo-garba.png" alt="GarBa">\n  <div class="who"><b id="tName">Tu plan de retiro</b><span>Asesoría con Christian García · Distribuidor autorizado Allianz</span></div>\n  <div class="acts" id="acts"></div>\n  <button class="duda" id="respaldo">Respaldo Allianz</button>\n  <button class="duda" id="duda">¿Tienes una duda?</button>\n  <details id="lMenu"><summary aria-label="Menú del asesor">⋯</summary><div class="menu" id="lMenuItems"></div></details>\n</div>\n<main class="stage">\n  <aside class="side" id="side"></aside>\n  <section class="canvas">\n    <div class="headrow">\n      <div class="why" id="why"></div>\n      <div class="hero" id="hero"></div>\n    </div>\n    <div class="chart"><div class="legend" id="legend"></div><div class="detail" id="detail" hidden></div><svg id="svg" aria-label="Tu retiro"></svg>\n      <div class="disc">Gráfica ilustrativa, sin escala de rendimiento ni garantía de crecimiento. Las inversiones pueden apreciarse o depreciarse.</div></div>\n    <div class="steps" id="steps"></div>\n  </section>\n</main>\n';document.body.append(root);
 
 // ===================== estado =====================
 const money=v=>'$'+Math.round(v).toLocaleString('es-MX');
@@ -71,7 +71,7 @@ function renderTop(){
   $('acts').innerHTML=A.map((a,i)=>'<button class="act'+(S.act===i+1?' on':S.act>i+1?' done':'')+'" data-a="'+(i+1)+'"><i>'+(S.act>i+1?'✓':i+1)+'</i>'+a[0]+'</button>').join('');
   $('acts').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>goAct(+b.dataset.a));
   $('duda').classList.toggle('on',S.duda);
-  $('respaldo').onclick=()=>{let panel=$('respaldoPanel');if(!panel){panel=document.createElement('dialog');panel.id='respaldoPanel';panel.className='respaldo';panel.innerHTML='<div class="kicker">Respaldo</div><h2>¿Qué respalda tu dinero?</h2><p class="lead">Tu contrato es directamente con Allianz México.</p><div class="rp-stats"><div><strong>97 millones</strong><span>Clientes del grupo · cierre 2025</span></div><div><strong>Casi 70</strong><span>Países · grupo Allianz</span></div><div><strong>A+</strong><span>Fortaleza financiera superior · Allianz México · AM Best, 27/03/2026</span></div></div><p class="rp-src">Fuentes: <a href="https://www.allianz.com/en/about-us/company/at-a-glance.html" target="_blank" rel="noopener noreferrer">Allianz Group</a> · <a href="https://www.ambest.com/" target="_blank" rel="noopener noreferrer">AM Best</a>. Las calificaciones pueden cambiar.</p><div class="rp-points"><div><b>Contratación directa</b><p>Yo soy tu asesor. No recibo ni administro tus aportaciones.</p></div><div><b>Supervisión y solvencia</b><p>Las aseguradoras en México están sujetas a supervisión de la CNSF y a requisitos de reservas y capital.</p></div><div><b>Protección y rendimiento</b><p>El respaldo institucional no significa que el rendimiento de las inversiones esté garantizado. Los derechos y condiciones dependen de tu contrato.</p></div></div><button id="closeRespaldo" class="go">Volver a la asesoría</button>';root.append(panel);$('closeRespaldo').onclick=()=>panel.close()}panel.showModal()};
+  $('respaldo').onclick=()=>{let panel=$('respaldoPanel');if(!panel){panel=document.createElement('dialog');panel.id='respaldoPanel';panel.className='respaldo';panel.innerHTML='<div class="kicker">Respaldo</div><h2>¿Qué respalda tu dinero?</h2><p class="lead">Tu contrato es directamente con Allianz México.</p><div class="rp-stats"><div><strong>97 millones</strong><span>Clientes del grupo · cierre 2025</span></div><div><strong>Casi 70</strong><span>Países · grupo Allianz</span></div><div><strong>A+</strong><span>Fortaleza financiera superior · Allianz México · AM Best, 27/03/2026</span></div></div><p class="rp-src">Fuentes: <a href="https://www.allianz.com/en/about-us/company/products-services.html" target="_blank" rel="noopener noreferrer">Allianz Group (cifras al 31-dic-2025)</a> · <a href="https://www.businesswire.com/news/home/20260327986300/en/" target="_blank" rel="noopener noreferrer">AM Best, comunicado del 27-mar-2026</a>. Las calificaciones pueden cambiar.</p><div class="rp-points"><div><b>Contratación directa</b><p>Yo soy tu asesor. No recibo ni administro tus aportaciones.</p></div><div><b>Supervisión y solvencia</b><p>Las aseguradoras en México están sujetas a supervisión de la CNSF y a requisitos de reservas y capital.</p></div><div><b>Protección y rendimiento</b><p>El respaldo institucional no significa que el rendimiento de las inversiones esté garantizado. Los derechos y condiciones dependen de tu contrato.</p></div></div><button id="closeRespaldo" class="go">Volver a la asesoría</button>';root.append(panel);$('closeRespaldo').onclick=()=>panel.close()}panel.showModal()};
 }
 function goAct(a){
   if(a>1&&!(S.edad&&S.pmt)){ // atajo: sin datos todavía, se piden ahí mismo
@@ -145,7 +145,12 @@ function nextQ(){
 }
 
 // ---------- acto 2: tu número ----------
-const CHIPS=[['Ⅱ','Pausar','¿Un mal año? Puedes pausar hasta 12 meses.'],['+','Aportar más','¿Te sobró dinero? Lo puedes meter cuando quieras.'],['↑','Subir tu aportación','¿Ganas más? Aumentas lo que aportas.'],['↓','Sacar una parte','Puedes hacer retiros parciales. Aplican condiciones.'],['⌂','Pedir prestado','Hasta 50% de tu saldo comprometido en alternativas conservadoras, sujeto a aprobación de Allianz y a las condiciones del contrato.']];
+const CHIPS=[
+ ['Ⅱ','Pausar','Después de tus primeras 18 aportaciones puedes dejar de aportar y tu póliza sigue vigente, pero pierdes el Bono de Fidelidad. Para conservarlo, puedes tomar un periodo de descanso de hasta 12 meses, una sola vez.','CG 3.7 y 3.8'],
+ ['+','Aportar más','Puedes hacer aportaciones adicionales en cualquier momento, desde la aportación mínima. Primero cubren las aportaciones iniciales que falten.','CG 3.5'],
+ ['⇅','Ajustar tu aportación','Después de tus primeras 18 aportaciones puedes subir o bajar el monto de las aportaciones pendientes, respetando el mínimo. Si la bajas, el bono se ajusta; si la subes, el bono no cambia.','CG 3.3 y 3.6'],
+ ['↓','Retirar una parte','Después de tus primeras 18 aportaciones puedes retirar una parte del fondo disponible; las primeras 18 aportaciones no se retiran. Antes de terminar tu plazo el retiro tiene un cargo de 1 % y paga los impuestos que correspondan.','CG 3.10 y 3.14.1'],
+ ['⌂','Pedir prestado','Allianz puede otorgarte un préstamo con tu fondo como garantía, hasta 50 % del fondo disponible para retiro, a la tasa que Allianz establezca y sujeto a sus políticas.','CG 3.16']];
 const bonoInfo=()=>window.GaBono&&D?window.GaBono.calc({pmt:S.pmt,years:S.years,edad:S.edad,rAcc:reportState.rAcc,infl:reportState.infl}):null;
 function stepsFor(){
   if(!D)return[];
@@ -164,8 +169,8 @@ function stepsFor(){
     p:'Unos <b>'+money(calcMensual(D.fondo60))+'</b> al mes. Puede salir libre de impuestos si llevas 5 años en el plan.',fine:'El beneficio depende de la modalidad, los requisitos aplicables y la legislación vigente.'});
   s.push({k:'Tu retiro',sm:dateAt(TOTAL)+' · 65 años',range:[END,TOTAL],end:true,t:'A los 65 podrías recibir <em>'+money(calcMensual(D.fondo65))+'</em> al mes.',
     p:(S.edad+S.years<65?'Dejas de aportar a los '+(S.edad+S.years)+' y tu dinero sigue creciendo hasta los 65: juntas <b>':'Aportas hasta los 65 y juntas <b>')+mill(D.fondo65)+'</b>.'+(B?' Si cumples las condiciones del bono, a eso se suma <b>+'+money(calcMensual(D.fondo65)*B.a65/D.fondo65)+'</b> al mes.':''),fine:'Es una estimación. El dinero de '+(START.getFullYear()+65-S.edad)+' no vale lo mismo que el de hoy.'});
-  if(B)s.push({k:'Tu bono',sm:Math.round(B.pct*100)+'% del primer año',range:[0,B.creditMonth],bono:true,t:'Tu constancia puede ser reconocida con un <em>bono de '+money(B.inicial)+'</em>.',
-    p:'Es el '+Math.round(B.pct*100)+'% de lo que aportas el primer año ('+money(B.annual)+'). Crece aparte y, al terminar tu plazo en '+dateAt(B.creditMonth)+', llegan a tu fondo unos <b>'+money(B.acreditado)+'</b>. Para conservarlo: cumple tus aportaciones y evita retiros fuertes; si necesitas pausar, el periodo de descanso de hasta 12 meses lo respeta.',
+  if(B)s.push({k:'Tu bono',sm:Math.round(B.pct*100)+'% del primer año',range:[0,B.creditMonth],bono:true,t:'Tu constancia puede ser reconocida con el <em>Bono de Fidelidad</em>.',
+    p:'Se forma con el '+Math.round(B.pct*100)+'% de lo que aportas el primer año ('+money(B.annual)+'): <b>'+money(B.inicial)+'</b>. Crece aparte y, al terminar tu plazo en '+dateAt(B.creditMonth)+', llegarían a tu fondo unos <b>'+money(B.acreditado)+'</b>. Para conservarlo: cumple tus aportaciones y evita retiros fuertes; si necesitas pausar, el periodo de descanso de hasta 12 meses lo respeta.',
     fine:'Sujeto a las condiciones del plan: esquema de aportaciones cumplido y saldo promedio de al menos 50% de lo comprometido. Estimación, no garantizada.'});
   return s;
 }
@@ -173,7 +178,7 @@ function numSide(){
   const St=stepsFor(),cur=S.step?St[S.step-1]:null;let h;
   if(!cur)h='<div class="kicker">Tu número</div><h2>Así se construye <em>tu retiro</em>, paso a paso.</h2><p class="lead">Toca el primer paso abajo o usa las flechas.</p>';
   else{let p=cur.p;
-    if(cur.chips&&S.chip!=null){const c=CHIPS[S.chip];p=c[2]+(S.chip===3?' <span style="color:var(--muted)">'+(S.reg==='151'?'Para que salga libre de impuestos, retira desde los 65 (hasta 15 UMAs al año).':'Para que salga libre de impuestos, retira desde los 60 y con 5 años en el plan.')+'</span>':'')}
+    if(cur.chips&&S.chip!=null){p='Tu vida puede cambiar y tu plan tiene opciones para adaptarse. El detalle de cada una está en el lienzo.'}
     h='<div class="kicker">Paso '+S.step+' de '+St.length+'</div><h2>'+cur.t+'</h2><p class="lead">'+p+'</p>'+
       (cur.chips?'<div class="chips">'+CHIPS.map((c,i)=>'<button class="chip'+(S.chip===i?' on':'')+'" data-chip="'+i+'">'+c[0]+' '+c[1]+'</button>').join('')+'</div>':'')+
       (cur.ing?'<label class="ingl">Con un ingreso de $<input id="iIng" type="number" step="1000" value="'+S.ing+'"> al mes</label>':'')+
@@ -261,22 +266,25 @@ function curve(){
 }
 function wave(pts){return pts.map((v,m)=>{const t=m/TOTAL,env=Math.sin(Math.PI*t)**.7,n=.62*Math.sin(m/9.5+.4)+.42*Math.sin(m/16+1.9)+.2*Math.sin(m/5.5+.8);
   const c=Math.round(END*.62),dd=m>c-16&&m<c+20?-.2*Math.sin(Math.PI*(m-(c-16))/36):0;return m===TOTAL?v:Math.max(0,v*(1+dd)+.32*env*n*(v+.16*pts[TOTAL]*Math.sin(Math.PI*t)))})} // ciclos amplios y lentos, valle claro a media vida
-function callout(x,y,t,s,side,color){const w=Math.max(t.length*8.6,s.length*6.9)+26,h=50;let rx=side==='left'?x-w:side==='right'?x:x-w/2,ry=y-h;rx=Math.max(PL,Math.min(W-PR-w,rx));ry=Math.max(4,ry);const c=color||'#001868';
+function callout(x,y,t,s,side,color){const w=Math.max(t.length*8.6,s.length*6.9)+26,h=50;let rx=side==='left'?x-w:side==='right'?x:x-w/2,ry=y-h;rx=Math.max(PL,Math.min(W-PR-w,rx));ry=Math.max(4,ry);const c=color||'#142e49';
   return '<g class="callout"><rect x="'+rx+'" y="'+ry+'" width="'+w+'" height="'+h+'" rx="10" style="stroke:'+c+'"/><text x="'+(rx+13)+'" y="'+(ry+21)+'" style="fill:'+c+'">'+t+'</text><text class="s" x="'+(rx+13)+'" y="'+(ry+39)+'">'+s+'</text></g>'}
+function showDetail(cls,html){const d=$('detail'),sv=$('svg');d.hidden=false;d.className='detail '+cls;d.innerHTML=html;H=Math.max(160,Math.round(sv.getBoundingClientRect().height));sv.setAttribute('viewBox','0 0 '+W+' '+H)}
 function drawChart(){
+  {const d=$('detail');d.hidden=true;d.innerHTML='';d.className='detail'}
   const sv=$('svg'),box=sv.getBoundingClientRect();W=Math.max(300,Math.round(box.width));H=Math.max(200,Math.round(box.height));sv.setAttribute('viewBox','0 0 '+W+' '+H);
   const age=S.edad||null;TOTAL=age?(65-age)*12:360;END=Math.min(S.years*12,TOTAL);X=m=>PL+(W-PL-PR)*m/TOTAL;
   const base=H-PB;let g='';$('legend').innerHTML='';
   if(!D||S.act<2||(S.act===2&&!S.step&&!S.duda)){ // lienzo en blanco: la cifra y la curva se revelan al entrar a «Tu número»
-    Y=v=>base;g+='<g class="axis"><line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+base+'" y2="'+base+'" style="stroke:#b8c4d8"/>';
+    Y=v=>base;g+='<g class="axis"><line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+base+'" y2="'+base+'" style="stroke:#6d8aa3"/>';
     if(age){g+='<text x="'+X(0)+'" y="'+(base+22)+'">Hoy · '+age+' años</text><text x="'+X(TOTAL)+'" y="'+(base+22)+'" text-anchor="end">65 años</text>';
-      g+='<text x="'+((PL+W-PR)/2)+'" y="'+(base+(W<520?46:22))+'" text-anchor="middle" style="font-weight:800;fill:#0830E8">'+(65-age)+' años para construir tu retiro</text>';
-      g+='<circle cx="'+X(0)+'" cy="'+base+'" r="8" fill="#0830E8" stroke="#fff" stroke-width="3"/><circle cx="'+X(TOTAL)+'" cy="'+base+'" r="8" fill="#fff" stroke="#0830E8" stroke-width="3"/>'}
-    g+='</g><text x="'+((PL+W-PR)/2)+'" y="'+(PT+(base-PT)/2)+'" text-anchor="middle" style="font-size:'+(W<520?16:22)+'px;font-weight:700;fill:#c3cde0">'+(age?'Aquí vamos a dibujar tu retiro':'Empecemos por tu edad')+'</text>';
+      g+='<text x="'+((PL+W-PR)/2)+'" y="'+(base+(W<520?46:22))+'" text-anchor="middle" style="font-weight:800;fill:#f1d59c">'+(65-age)+' años para construir tu retiro</text>';
+      g+='<circle cx="'+X(0)+'" cy="'+base+'" r="8" fill="#d9b875" stroke="#fff" stroke-width="3"/><circle cx="'+X(TOTAL)+'" cy="'+base+'" r="8" fill="#0d2136" stroke="#d9b875" stroke-width="3"/>'}
+    g+='</g><text x="'+((PL+W-PR)/2)+'" y="'+(PT+(base-PT)/2)+'" text-anchor="middle" style="font-size:'+(W<520?16:22)+'px;font-weight:700;fill:#8fa8bd">'+(age?'Aquí vamos a dibujar tu retiro':'Empecemos por tu edad')+'</text>';
     sv.innerHTML=g;return}
   const St=S.act===2&&!S.duda?stepsFor():[],cur=S.step?St[S.step-1]:null;
   // Lienzo educativo: geometría sin escala financiera.
   if(cur&&(cur.range[1]===18||cur.chips)){
+    if(cur.chips)showDetail('flex',S.chip==null?'<b>Toca una opción</b><span>para ver cómo funciona en tu póliza.</span>':'<b>'+esc(CHIPS[S.chip][1])+'</b><span>'+esc(CHIPS[S.chip][2])+(S.chip===3?' '+(S.reg==='151'?'Para que salga libre de impuestos, retira desde los 65 (hasta 15 UMAs al año).':'Para que salga libre de impuestos, retira desde los 60 y con 5 años en el plan.'):'')+'</span><i>'+esc(CHIPS[S.chip][3])+' · Condiciones Generales OptiMaxx plus</i>');
     const cx=W/2, cy=H*.46, scale=Math.min(W/620,H/330), tx=(W-620*scale)/2,ty=(H-330*scale)/2;
     const label=(x,y,t,size=16,color='#e5edf5')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" font-weight="600" fill="'+color+'">'+t+'</text>';
     g='<g transform="translate('+tx+' '+ty+') scale('+scale+')">';
@@ -284,7 +292,7 @@ function drawChart(){
       const options=[[110,72],[510,72],[90,216],[530,216],[310,268]];
       options.forEach(([x,y],i)=>{g+='<path d="M310 140 L'+x+' '+y+'" stroke="#7793ac" stroke-width="1.5" stroke-dasharray="4 5"/>'});
       g+='<circle cx="310" cy="140" r="68" fill="#173952" stroke="#d9b875" stroke-width="2"/>'+label(310,133,'Tu estrategia',19)+label(310,158,money(S.pmt)+'/mes',23,'#efd39b');
-      options.forEach(([x,y],i)=>{const on=S.chip===i;g+='<g data-flex="'+i+'" tabindex="0" role="button" aria-label="'+esc(CHIPS[i][1])+'" style="cursor:pointer"><circle cx="'+x+'" cy="'+y+'" r="25" fill="'+(on?'#b28b48':'#224663')+'" stroke="#d9b875"/>'+label(x,y+7,CHIPS[i][0],23)+label(x,y+44,CHIPS[i][1],14)+'</g>'});
+      options.forEach(([x,y],i)=>{const on=S.chip===i;g+='<g data-flex="'+i+'" tabindex="0" role="button" aria-label="'+esc(CHIPS[i][1])+'" style="cursor:pointer"><circle cx="'+x+'" cy="'+y+'" r="25" fill="'+(on?'#b28b48':'#224663')+'" stroke="#d9b875"/>'+label(x,y+7,CHIPS[i][0],23)+label(x,y+44,i===2?'Ajustar aportación':CHIPS[i][1],14)+'</g>'});
       $('legend').textContent='19 en adelante · opciones sujetas a condiciones contractuales';
     }else{
       g+=label(310,28,'Compromiso inicial',23,'#efd39b');
@@ -306,39 +314,55 @@ function drawChart(){
     $('legend').textContent='Sujeto a límites, requisitos y situación fiscal individual.';
     sv.innerHTML=g;return;
   }
-  const pts=curve(),wv=wave(pts),max=Math.max(...wv,...pts)*1.15;Y=v=>PT+(base-PT)*(1-v/max);
+  const pts=curve(),wv=wave(pts),max=Math.max(...wv,...pts)*1.15,reveal=cur&&!cur.end?Math.min(TOTAL,cur.range[1]):TOTAL,ptsR=pts.slice(0,reveal+1),showY=!cur||cur.end;Y=v=>PT+(base-PT)*(1-v/max);
   const path=a=>a.map((v,m)=>(m?'L':'M')+X(m).toFixed(1)+' '+Y(v).toFixed(1)).join('');
-  g+='<defs><linearGradient id="lzAr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0830E8" stop-opacity=".28"/><stop offset="1" stop-color="#0830E8" stop-opacity=".02"/></linearGradient>'+
+  g+='<defs><linearGradient id="lzAr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d59c" stop-opacity=".32"/><stop offset="1" stop-color="#f1d59c" stop-opacity=".02"/></linearGradient>'+
      '<clipPath id="lzHl"><rect x="'+(cur?X(cur.range[0]):0)+'" y="0" width="'+(cur?X(cur.range[1])-X(cur.range[0]):W)+'" height="'+H+'"/></clipPath></defs><g class="axis">';
-  const stepT=max>8e6?2.5e6:max>4e6?1e6:max>1.5e6?5e5:2.5e5;for(let v=stepT;v<max*.97;v+=stepT)g+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(PL-10)+'" y="'+(Y(v)+4)+'" text-anchor="end">$'+(v/1e6).toLocaleString('es-MX')+' M</text>';
-  g+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+base+'" y2="'+base+'" style="stroke:#b8c4d8"/>';
+  const stepT=max>8e6?2.5e6:max>4e6?1e6:max>1.5e6?5e5:2.5e5;for(let v=stepT;showY&&v<max*.97;v+=stepT)g+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(PL-10)+'" y="'+(Y(v)+4)+'" text-anchor="end">$'+(v/1e6).toLocaleString('es-MX')+' M</text>';
+  g+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+base+'" y2="'+base+'" style="stroke:#6d8aa3"/>';
   const ages=[age,Math.min(65,age+S.years),60,65].filter((a,i,arr)=>arr.indexOf(a)===i&&a<=65&&(i<2||Math.abs(a-(age+S.years))>2));
-  ages.forEach(a=>g+='<text x="'+X((a-age)*12)+'" y="'+(base+20)+'" text-anchor="'+(a===age?'start':a===65?'end':'middle')+'">'+(a===age?'Hoy · ':'')+a+' años</text>');
+  ages.filter((a,i,arr)=>!arr.some((b,k)=>k>i&&Math.abs(X((a-age)*12)-X((b-age)*12))<92&&a!==65&&a!==age)).forEach(a=>g+='<text x="'+X((a-age)*12)+'" y="'+(base+20)+'" text-anchor="'+(a===age?'start':a===65?'end':'middle')+'">'+(a===age?'Hoy · ':'')+a+' años</text>');
   g+='</g>';
   // franja de fases bajo el eje
   [[0,18,'Tu base'],[18,END,'Tú decides · sigues aportando'],[END,TOTAL,'Sigue creciendo']].forEach(([a,b,l],i)=>{if(b<=a)return;const on=cur&&cur.range[0]<b&&cur.range[1]>a&&!cur.wave;const x1=X(a)+1,x2=X(b)-1;
-    g+='<rect x="'+x1+'" y="'+(base+32)+'" width="'+(x2-x1)+'" height="6" rx="3" fill="'+(on?'#0830E8':'#d6e0f2')+'"/><text x="'+(i?(x1+x2)/2:x1)+'" y="'+(base+54)+'" text-anchor="'+(i?'middle':'start')+'" style="font-size:12.5px;font-weight:700;fill:'+(on?'#0830E8':'#8a99b3')+'">'+l+'</text>'});
-  const area=a=>path(a)+'L'+X(TOTAL)+' '+base+'L'+X(0)+' '+base+'Z';
+    g+='<rect x="'+x1+'" y="'+(base+32)+'" width="'+(x2-x1)+'" height="6" rx="3" fill="'+(on?'#d9b875':'#35546d')+'"/>'+(W<520?'':'<text x="'+(i?(x1+x2)/2:x1)+'" y="'+(base+54)+'" text-anchor="'+(i?'middle':'start')+'" style="font-size:12.5px;font-weight:700;fill:'+(on?'#f1d59c':'#a9bccd')+'">'+l+'</text>')});
+  const area=a=>path(a)+'L'+X(a.length-1)+' '+base+'L'+X(0)+' '+base+'Z';
   const anim=!S.drawnOnce;S.drawnOnce=true;
-  if(cur&&cur.range[1]===18)g+='<rect x="'+X(0)+'" y="'+PT+'" width="'+(X(18)-X(0))+'" height="'+(base-PT)+'" fill="#0830E8" opacity=".10"/>';
+  if(cur&&cur.range[1]===18)g+='<rect x="'+X(0)+'" y="'+PT+'" width="'+(X(18)-X(0))+'" height="'+(base-PT)+'" fill="#d9b875" opacity=".14"/>';
   if(cur&&cur.wave){
-    const points=[[0,.12],[.12,.32],[.23,.23],[.35,.48],[.45,.34],[.58,.60],[.68,.49],[.81,.78],[.90,.66],[1,.88]];
-    const px=t=>PL+(W-PL-PR)*t,py=v=>base-(base-PT)*v;
-    const notes=[[1,'Apreciación','Cuando el mercado sube, tu inversión puede incrementar su valor.'],[4,'Oportunidad de acumulación','Ejemplo: $3,000 a $100 compran 30 participaciones; a $80 compran 37.5, antes de cargos.'],[6,'Disciplina','Mantener tu estrategia ayuda a evitar decisiones impulsivas.'],[9,'Horizonte largo','El tiempo permite atravesar distintos ciclos. No garantiza ganancias.']];
-    const legend=$('legend'),initial='Ejemplo educativo · sin escala monetaria · no es una proyección ni rendimiento histórico';
-    legend.textContent=initial;
-    g='<path d="'+points.map(([t,v],i)=>(i?'L':'M')+px(t)+' '+py(v)).join(' ')+'" fill="none" stroke="#a9c8e0" stroke-width="4" stroke-linejoin="round"/>';
-    notes.forEach(([i,label,desc],n)=>{const [t,v]=points[i];g+='<g tabindex="0" role="button" aria-label="'+label+': '+desc+'" data-vol="'+n+'" style="cursor:pointer"><title>'+label+': '+desc+'</title><circle cx="'+px(t)+'" cy="'+py(v)+'" r="15" fill="#b68b36" stroke="white" stroke-width="3"/><text x="'+px(t)+'" y="'+(py(v)+5)+'" text-anchor="middle" fill="white" font-weight="700">'+(n+1)+'</text></g>'});
+    const notes=[['Apreciación','Cuando el mercado sube, tu inversión puede incrementar su valor.'],['Oportunidad de acumulación','Cuando el mercado baja, tus aportaciones pueden comprar más participaciones a precios más bajos. Ejemplo: $3,000 a $100 compran 30 participaciones; a $80 compran 37.5, antes de cargos.'],['Disciplina','Mantener tu estrategia te ayuda a evitar decisiones impulsivas por movimientos de corto plazo.'],['Horizonte largo','Con el tiempo, la estrategia tiene mayor peso que la volatilidad del camino. No garantiza ganancias.']];
+    const f=t=>.2+.5*t+.13*Math.sin(2*Math.PI*2.3*t+.5)*(1-.25*t)+.04*Math.sin(2*Math.PI*7*t);
+    const N=160,L=PL+10,R=W-PR,T0=PT+6,B0=base-10,px=t=>L+(R-L)*t,py=v=>B0-(B0-T0)*v;
+    const argm=(a,b,sg)=>{let bt=a,bv=f(a)*sg;for(let k=0;k<=60;k++){const t=a+(b-a)*k/60;if(f(t)*sg>bv){bv=f(t)*sg;bt=t}}return bt};
+    const ts=[argm(.1,.3,1),argm(.3,.55,-1),.66,argm(.82,.97,1)];
+    const initial='Ejemplo educativo · sin escala monetaria · no es una proyección ni rendimiento histórico';
+    const legend=$('legend');legend.textContent=initial;
+    const d=$('detail');d.hidden=false;d.className='detail vol';
+    d.innerHTML=notes.map((n,k)=>'<button type="button" data-vc="'+k+'"><em>'+(k+1)+'</em><b>'+n[0]+'</b><span>'+n[1].split(' Ejemplo:')[0]+'</span></button>').join('');
+    // se mide de nuevo el alto del SVG con el panel superior ya presente
+    const H2=Math.max(160,Math.round(sv.getBoundingClientRect().height)),B2=H2-34,T2=22,py2=v=>B2-(B2-T2)*v;
+    sv.setAttribute('viewBox','0 0 '+W+' '+H2);
+    const pts2=Array.from({length:N+1},(_,k)=>{const t=k/N;return (k?'L':'M')+px(t).toFixed(1)+' '+py2(f(t)).toFixed(1)});
+    g='<defs><linearGradient id="vlA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d59c" stop-opacity=".22"/><stop offset="1" stop-color="#f1d59c" stop-opacity="0"/></linearGradient></defs>'+
+      '<line x1="'+L+'" x2="'+L+'" y1="'+T2+'" y2="'+B2+'" stroke="#5f7d97"/><line x1="'+L+'" x2="'+R+'" y1="'+B2+'" y2="'+B2+'" stroke="#5f7d97"/>'+
+      '<text transform="translate('+(L-16)+' '+((T2+B2)/2)+') rotate(-90)" text-anchor="middle" font-size="13" fill="#9fb4c6" font-weight="600">Valor de la inversión</text><text x="'+((L+R)/2)+'" y="'+(B2+24)+'" text-anchor="middle" font-size="13" fill="#9fb4c6" font-weight="600">Tiempo</text>'+
+      '<path d="'+pts2.join('')+'L'+px(1)+' '+B2+'L'+px(0)+' '+B2+'Z" fill="url(#vlA)"/>'+
+      '<line x1="'+px(0)+'" y1="'+py2(.2)+'" x2="'+px(1)+'" y2="'+py2(.7)+'" stroke="#d9b875" stroke-width="2.5" stroke-dasharray="7 7" opacity=".85"/>'+
+      '<path d="'+pts2.join('')+'" fill="none" stroke="#e8f1f8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    notes.forEach((n,k)=>{const x=px(ts[k]),y=py2(f(ts[k]));g+='<g tabindex="0" role="button" data-vol="'+k+'" aria-label="'+n[0]+': '+n[1]+'" style="cursor:pointer"><title>'+n[0]+': '+n[1]+'</title><line x1="'+x+'" x2="'+x+'" y1="'+(y-18)+'" y2="'+T2+'" stroke="#d9b875" stroke-dasharray="3 5" opacity=".6"/><circle class="vm" cx="'+x+'" cy="'+y+'" r="15" fill="#b68b36" stroke="#fff" stroke-width="3"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">'+(k+1)+'</text></g>'});
     sv.innerHTML=g;
-    sv.querySelectorAll('[data-vol]').forEach(el=>{const show=()=>{const [,label,desc]=notes[Number(el.dataset.vol)];legend.textContent=label+' — '+desc+' · Ejemplo ilustrativo, no garantizado.'};el.addEventListener('mouseenter',show);el.addEventListener('focus',show);el.addEventListener('click',show);el.addEventListener('mouseleave',()=>{legend.textContent=initial});el.addEventListener('blur',()=>{legend.textContent=initial})});
+    const mark=k=>{d.querySelectorAll('[data-vc]').forEach(b=>b.classList.toggle('on',k!=null&&+b.dataset.vc===k));sv.querySelectorAll('[data-vol]').forEach(m=>{const on=k!=null&&+m.dataset.vol===k;m.querySelector('.vm').setAttribute('r',on?20:15);m.querySelector('.vm').setAttribute('fill',on?'#d9b875':'#b68b36')});legend.textContent=k==null?initial:notes[k][0]+' — '+notes[k][1]+' · Ejemplo ilustrativo, no garantizado.'};
+    sv.querySelectorAll('[data-vol]').forEach(el=>{const show=()=>mark(Number(el.dataset.vol));el.addEventListener('mouseenter',show);el.addEventListener('focus',show);el.addEventListener('click',show);el.addEventListener('mouseleave',()=>mark(null));el.addEventListener('blur',()=>mark(null))});
+    d.querySelectorAll('[data-vc]').forEach(el=>{const k=Number(el.dataset.vc);el.addEventListener('mouseenter',()=>mark(k));el.addEventListener('focus',()=>mark(k));el.addEventListener('click',()=>mark(k));el.addEventListener('mouseleave',()=>mark(null));el.addEventListener('blur',()=>mark(null))});
     return;
   }else{
     const dim=cur?' opacity=".22"':'';
-    g+='<g'+dim+'><path class="'+(anim?'areain':'')+'" d="'+area(pts)+'" fill="url(#lzAr)"/><path id="ln" class="'+(anim?'drawing':'')+'" d="'+path(pts)+'" fill="none" stroke="#001868" stroke-width="3.5"/></g>';
-    if(cur)g+='<g clip-path="url(#lzHl)"><path d="'+area(pts)+'" fill="url(#lzAr)"/><path d="'+path(pts)+'" fill="none" stroke="#0830E8" stroke-width="5"/></g>';
+    g+='<g'+dim+'><path class="'+(anim?'areain':'')+'" d="'+area(ptsR)+'" fill="url(#lzAr)"/><path id="ln" class="'+(anim?'drawing':'')+'" d="'+path(ptsR)+'" fill="none" stroke="#e8f1f8" stroke-width="3.5"/></g>';
+    if(cur)g+='<g clip-path="url(#lzHl)"><path d="'+area(ptsR)+'" fill="url(#lzAr)"/><path d="'+path(ptsR)+'" fill="none" stroke="#f1d59c" stroke-width="5"/></g>';
   }
-  const dot=(m,c)=>'<circle cx="'+X(m)+'" cy="'+Y(pts[m])+'" r="7" fill="'+(c||'#0830E8')+'" stroke="#fff" stroke-width="3"/>';
-  if(!cur||cur.end)g+=dot(TOTAL)+callout(X(TOTAL),Y(pts[TOTAL])-16,money(calcMensual(D.fondo65))+' al mes','desde los 65','left');
+  const dot=(m,c)=>'<circle cx="'+X(m)+'" cy="'+Y(pts[m])+'" r="7" fill="'+(c||'#d9b875')+'" stroke="#fff" stroke-width="3"/>';
+  if(!cur||cur.end)g+=dot(TOTAL)+callout(X(TOTAL),Y(pts[TOTAL])-16,money(calcMensual(D.fondo65))+' al mes','ingreso estimado desde los 65','left');
+  if(cur&&cur.end){g+=callout(X(END<TOTAL?END:TOTAL)-34,Y(pts[TOTAL])+26,'Capital: '+mill(D.fondo65),'acumulado a los 65 · pesos de '+(START.getFullYear()+65-age),'left','#6b4d12');if(END<TOTAL)g+=dot(END)}
   if(cur&&cur.range[1]===6)g+=dot(0)+callout(X(0)+14,Y(0)-18,'Hoy: '+money(S.pmt)+' al mes',dateAt(0),'right');
   if(cur&&cur.range[1]===18)g+=dot(18)+callout(X(18)+14,Y(pts[18])-20,'Mes 18: tu base está lista',dateAt(18)+' · se abren tus opciones','right');
   if(cur&&cur.chips)g+=dot(18)+dot(END)+callout(X(END)-14,Y(pts[END])-18,'Terminas de aportar',dateAt(END)+' · llevas '+mill(D.fondoPlan),'left');
@@ -348,7 +372,7 @@ function drawChart(){
     g+=dot(cm,'#0f8a5f')+callout(X(12)+8,Y(pts[12])-22,'Se forma el primer año',money(B.inicial)+' · '+Math.round(B.pct*100)+'% de '+money(B.annual),'right','#0f8a5f')+callout(X(cm)-14,Y(pts[cm])-18,'Bono: +'+money(B.acreditado),'se acredita en '+dateAt(cm)+' · si cumples las condiciones','left','#0f8a5f')}}
   if(cur&&cur.refund){for(let y=1;y<=S.years;y++){const m=y*12-6;g+='<circle cx="'+X(m)+'" cy="'+Y(pts[m])+'" r="5.5" fill="#0f8a5f" stroke="#fff" stroke-width="2"/>'}
     g+=callout(X(30)+8,Y(pts[30])-22,'+'+money(D.dev1)+' de vuelta','el primer año · cada punto es un año','right','#0f8a5f')}
-  if(cur&&cur.at60){const M60=(60-age)*12;g+='<line x1="'+X(M60)+'" x2="'+X(M60)+'" y1="'+Y(pts[M60])+'" y2="'+base+'" stroke="#0830E8" stroke-dasharray="4 4"/>'+dot(M60)+callout(X(M60)-14,Y(pts[M60])-18,money(calcMensual(D.fondo60))+' al mes','desde los 60 · Art. 93','left')}
+  if(cur&&cur.at60){const M60=(60-age)*12;g+='<line x1="'+X(M60)+'" x2="'+X(M60)+'" y1="'+Y(pts[M60])+'" y2="'+base+'" stroke="#d9b875" stroke-dasharray="4 4"/>'+dot(M60)+callout(X(M60)-14,Y(pts[M60])-18,money(calcMensual(D.fondo60))+' al mes','desde los 60 · Art. 93','left')}
   sv.innerHTML=g;
   const ln=$('ln');if(ln&&anim){ln.style.setProperty('--len',ln.getTotalLength())}
 }
