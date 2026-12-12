@@ -21,6 +21,18 @@ module.exports=async function round4({make,load,origin,output,wait}){
  await p.locator('#toNum').click();await wait(1100);assert.equal(await p.evaluate(()=>GaLienzo.act),2);
  assert(!(await p.locator('#hero').evaluate(e=>e.classList.contains('empty'))));assert(await p.locator('#svg path').count()>0,'«Ver mi número» draws the graph');
  await shot('acto2-paso0');
+ await p.locator('#respaldo').click();assert(await p.locator('#respaldoPanel').isVisible());await shot('prototipo-respaldo');await p.locator('#closeRespaldo').click();assert.equal(await p.evaluate(()=>GaLienzo.step),0);
+ await p.locator('#cReg').selectOption('151');
+ const financial=await p.evaluate(()=>JSON.stringify(reportState));
+ const stepBy=async label=>{await p.locator('#gaLienzo .step').filter({hasText:label}).click();await wait(150)};
+ await stepBy('Tu base');assert.equal(await p.locator('#svg rect').count(),18);await shot('prototipo-base');
+ await stepBy('Tú decides');assert((await p.locator('#svg').textContent()).includes('19 en adelante'));await shot('prototipo-flexibilidad');
+ await stepBy('Volatilidad y disciplina');assert.equal(await p.locator('#svg [data-vol]').count(),4);await p.locator('#svg [data-vol="1"]').focus();assert((await p.locator('#legend').textContent()).includes('Oportunidad de acumulación'));await shot('prototipo-volatilidad');
+ await stepBy('Te devuelven');assert((await p.locator('#svg').textContent()).includes('Recuperación fiscal estimada'));await shot('prototipo-fiscal');
+ assert.equal(await p.evaluate(()=>JSON.stringify(reportState)),financial,'Presentation navigation must not alter reportState');
+ await p.evaluate(()=>GaLienzo.goStep(0));
+ console.log('PASS: new prototype visuals, institutional dialog and unchanged reportState during navigation.');
+
  await p.locator('#cReg').selectOption('151');
  for(let n=1;n<=6;n++){await p.locator('#next').click();assert.equal(await p.evaluate(()=>GaLienzo.step),n);if(n===3||n===5)await shot('acto2-paso'+n+'-151')}
  for(let n=5;n>=0;n--){await p.locator('#prev').click();assert.equal(await p.evaluate(()=>GaLienzo.step),n)}
