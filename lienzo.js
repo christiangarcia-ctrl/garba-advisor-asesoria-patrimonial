@@ -238,6 +238,9 @@ function renderCanvas(){
     cells.sort((x,y)=>x[0]-y[0]);
     he.innerHTML='<small>Ingreso estimado a los 65</small><b>'+money(calcMensual(D.fondo65))+'</b><span>al mes · estimado</span><div class="moments">'+cells.map(([a,l,v])=>'<div><em>'+l+'</em><strong>'+mill(v)+'</strong><i>'+a+' años · '+yearAt(a)+'</i></div>').join('')+'</div>'+(bonoInfo()?'<div class="bonus"><em>Bono de Fidelidad</em><strong>'+money(bonoInfo().acreditado)+'</strong><i>al terminar tu plazo · si cumples las condiciones del plan</i></div>':'')}
   else{he.className='hero empty';he.innerHTML='<small>Ingreso estimado a los 65</small><b>'+(S.metaHoy?'Tu meta: '+money(S.metaHoy)+' al mes':'Tu cifra aparece aquí')+'</b><span>'+(D?'al ver tu número':S.edad?'en cuanto sepamos cuánto puedes apartar':'')+'</span>'}
+  const active=S.act===2?stepsFor()[S.step-1]:null;
+  if(D&&S.act===2&&active&&!active.end&&!active.bono){he.innerHTML='<small>Aportación mensual</small><b>'+money(S.pmt)+'</b><span>Tu estrategia · '+S.years+' años</span>';}else if(!active?.bono){he.querySelector('.bonus')?.remove()}
+  root.classList.toggle('conceptual',!!(active&&(active.chips||active.range[1]===18)));
   // pasos (solo en el acto 2)
   const sp=$('steps'),St=S.act===2&&!S.duda?stepsFor():[];
   sp.style.display=St.length?'':'none';sp.style.setProperty('--n',St.length);
@@ -272,21 +275,26 @@ function drawChart(){
     g+='</g><text x="'+((PL+W-PR)/2)+'" y="'+(PT+(base-PT)/2)+'" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#c3cde0">'+(age?'Aquí vamos a dibujar tu retiro':'Empecemos por tu edad')+'</text>';
     sv.innerHTML=g;return}
   const St=S.act===2&&!S.duda?stepsFor():[],cur=S.step?St[S.step-1]:null;
-  // Representaciones conceptuales: no alimentan el motor ni cambian sus resultados.
+  // Lienzo educativo: geometría sin escala financiera.
   if(cur&&(cur.range[1]===18||cur.chips)){
-    const left=24,right=W-24,mid=H*.48,split=left+(right-left)*.48;
-    const label=(x,y,t,size=16,color='#001868')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" style="font-size:'+size+'px;font-weight:700;fill:'+color+'">'+t+'</text>';
+    const cx=W/2, cy=H*.46, scale=Math.min(W/620,H/300), tx=(W-620*scale)/2,ty=(H-300*scale)/2;
+    const label=(x,y,t,size=16,color='#e5edf5')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" font-weight="600" fill="'+color+'">'+t+'</text>';
+    g='<g transform="translate('+tx+' '+ty+') scale('+scale+')">';
     if(cur.chips){
-      g='<rect x="'+left+'" y="'+(mid-25)+'" width="'+(split-left-5)+'" height="50" rx="12" fill="#e5ebf6"/><rect x="'+split+'" y="'+(mid-25)+'" width="'+(right-split)+'" height="50" rx="12" fill="#001868"/>';
-      g+=label((left+split)/2,mid+5,'1–18',20)+label((split+right)/2,mid+5,'19 en adelante',18,'white');
-      g+=label((left+split)/2,mid-42,'Tu base')+label((split+right)/2,mid-42,'Flexibilidad');
-      $('legend').textContent='A partir de la aportación 19 · opciones sujetas a las condiciones del contrato';
+      const options=[[110,72],[510,72],[90,216],[530,216],[310,265]];
+      options.forEach(([x,y],i)=>{g+='<path d="M310 140 L'+x+' '+y+'" stroke="#7793ac" stroke-width="1.5" stroke-dasharray="4 5"/>'});
+      g+='<circle cx="310" cy="140" r="68" fill="#173952" stroke="#d9b875" stroke-width="2"/>'+label(310,133,'Tu estrategia',19)+label(310,158,money(S.pmt)+'/mes',23,'#efd39b');
+      options.forEach(([x,y],i)=>{const on=S.chip===i;g+='<g data-flex="'+i+'" tabindex="0" role="button" aria-label="'+esc(CHIPS[i][1])+'" style="cursor:pointer"><circle cx="'+x+'" cy="'+y+'" r="25" fill="'+(on?'#b28b48':'#224663')+'" stroke="#d9b875"/>'+label(x,y+7,CHIPS[i][0],23)+label(x,y+44,CHIPS[i][1],14)+'</g>'});
+      $('legend').textContent='19 en adelante · opciones sujetas a condiciones contractuales';
     }else{
-      const cols=9,gap=6,cw=(right-left-gap*(cols-1))/cols,ch=Math.min(42,H*.18),top=Math.max(18,mid-ch-8);
-      for(let i=0;i<18;i++){const x=left+(i%cols)*(cw+gap),y=top+Math.floor(i/cols)*(ch+gap);g+='<rect x="'+x+'" y="'+y+'" width="'+cw+'" height="'+ch+'" rx="6" fill="'+(i===17?'#b68b36':'#001868')+'"/>'+label(x+cw/2,y+ch/2+5,String(i+1),14,'white')}
-      $('legend').textContent='18 aportaciones · construyes la base de tu plan';
+      g+=label(310,28,'Compromiso inicial',23,'#efd39b');
+      for(let i=0;i<18;i++){const col=i%6,row=Math.floor(i/6),x=100+col*65+row*15,y=145-row*28;g+='<g><path d="M'+x+' '+y+' l55 0 22 -13 -55 0 Z" fill="'+(i===17?'#efd39b':'#7193ad')+'"/><path d="M'+x+' '+y+' h55 v24 h-55 Z" fill="'+(i===17?'#b28b48':'#315b7c')+'"/><path d="M'+(x+55)+' '+y+' l22 -13 v24 l-22 13 Z" fill="#173952"/>'+label(x+27,y+17,String(i+1),12)+'</g>'}
+      g+=label(310,220,'18 aportaciones · una etapa de compromiso',19)+label(310,250,'Desde la aportación 19: opciones de adaptación',16,'#efd39b');
+      $('legend').textContent='Representación de la estructura del plan, no del saldo ni del rendimiento.';
     }
-    sv.innerHTML=g;return;
+    sv.innerHTML=g+'</g>';
+    sv.querySelectorAll('[data-flex]').forEach(el=>{const select=()=>{S.chip=Number(el.dataset.flex);render()};el.onclick=select;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}});
+    return;
   }
   if(cur&&cur.refund){
     const x=W/2, w=Math.min(W-32,440), y=Math.max(12,H*.08), h=Math.min(58,H*.22);
