@@ -193,14 +193,17 @@ function numSide(){
 // ---------- acto 3: tu decisión ----------
 function decSide(){
  const O=[['hoy','Iniciar hoy','Abrimos tu plan juntos, ahora.'],['agendar','Agendar la apertura','Elegimos el día para abrirlo.'],['pensar','Necesito pensarlo','Acordamos cuándo te busco.']];
- return '<div class="kicker">Tu decisión</div><h2>¿Cómo quieres <em>seguir</em>?</h2><p class="lead">Con '+money(S.pmt)+' al mes, a los 65 recibirías '+(D?money(calcMensual(D.fondo65)):'—')+' al mes.</p><div class="dec">'+O.filter(o=>!S.dec||S.dec===o[0]).map(o=>'<button class="opt'+(S.dec===o[0]?' on':'')+'" data-dec="'+o[0]+'">'+o[1]+'<small>'+o[2]+'</small></button>').join('')+'</div><div id="decisionFields"></div>'+(S.dec?'<button class="link" data-dec="'+S.dec+'">← Ver las otras opciones</button>':'');
+ return '<div class="kicker">Tu decisión</div><h2>¿Cómo quieres <em>seguir</em>?</h2>'+(S.meta?'<p class="lead">Querías: '+esc(displayAnswer('meta'))+'.</p>':'')+(S.condicion?'<p class="fine">Para ti es importante: '+esc(displayAnswer('condicion'))+'. ¿La propuesta lo respeta?</p>':'')+'<p class="lead">Con '+money(S.pmt)+' al mes, a los 65 recibirías '+(D?money(calcMensual(D.fondo65)):'—')+' al mes.</p><div class="dec">'+O.filter(o=>!S.dec||S.dec===o[0]).map(o=>'<button class="opt'+(S.dec===o[0]?' on':'')+'" data-dec="'+o[0]+'">'+o[1]+'<small>'+o[2]+'</small></button>').join('')+'</div><div id="decisionFields"></div>'+(S.dec?'<button class="link" data-dec="'+S.dec+'">← Ver las otras opciones</button>':'');
 }
 
 // ---------- dudas (biblioteca) ----------
 const DUDAS=['¿Qué pasa si necesito el dinero o dejo de pagar?','¿Es seguro? ¿Quién respalda?','¿Cómo funciona un PPR?','¿Cómo funciona el Art. 151?','¿Cómo funciona el Art. 93?','¿Y la volatilidad?','¿Cómo se abre?'];
 function dudaHTML(){
   if(S.dq!=null)return '<div class="kicker">Tu duda</div><h2>'+DUDAS[S.dq]+'</h2><div id="responseBody"></div><div class="grow"></div><button class="link" data-dq="-1" id="dqb">← Otras dudas</button><button class="go" id="back">Volver a donde íbamos</button>';
-  return '<div class="kicker">¿Tienes una duda?</div><h2>Resolvámosla <em>aquí mismo</em>.</h2><div class="opts">'+DUDAS.map((d,i)=>'<button class="opt" data-dq="'+i+'">'+d+'</button>').join('')+'</div><div class="grow"></div><button class="go" id="back">Volver a donde íbamos</button>';
+  const condition=String(displayAnswer('condicion')||'').toLowerCase();
+  const preferred=/flexibilidad|acceso/.test(condition)?0:/seguridad|respaldo/.test(condition)?1:/fiscal/.test(condition)?(S.reg==='93'?4:S.reg==='151'?3:-1):/rendimiento|riesgo/.test(condition)?5:-1;
+  const ordered=DUDAS.map((d,i)=>({d,i})).filter(({i})=>i!==3&&i!==4||i===3&&S.reg==='151'||i===4&&S.reg==='93').sort((a,b)=>Number(b.i===preferred)-Number(a.i===preferred));
+  return '<div class="kicker">¿Tienes una duda?</div><h2>Resolvámosla <em>aquí mismo</em>.</h2><div class="opts">'+ordered.map(({d,i})=>'<button class="opt" data-dq="'+i+'">'+d+'</button>').join('')+'</div><div class="grow"></div><button class="go" id="back">Volver a donde íbamos</button>';
 }
 
 // ---------- lienzo derecho ----------
