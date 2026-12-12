@@ -285,6 +285,16 @@ function drawChart(){
     }
     sv.innerHTML=g;return;
   }
+  if(cur&&cur.refund){
+    const x=W/2, w=Math.min(W-32,440), y=Math.max(12,H*.08), h=Math.min(58,H*.22);
+    const card=(yy,title,value,fill)=>'<rect x="'+(x-w/2)+'" y="'+yy+'" width="'+w+'" height="'+h+'" rx="10" fill="'+fill+'"/><text x="'+x+'" y="'+(yy+h*.36)+'" text-anchor="middle" fill="white" font-size="13">'+title+'</text><text x="'+x+'" y="'+(yy+h*.78)+'" text-anchor="middle" fill="white" font-size="19" font-weight="700">'+value+'</text>';
+    g=card(y,'Tu aportación mensual',money(S.pmt),'#001868');
+    g+='<text x="'+x+'" y="'+(y+h+19)+'" text-anchor="middle" fill="#001868" font-size="20">↓</text>';
+    g+=card(y+h+24,'Recuperación fiscal estimada · primer año',money(D.dev1),'#12684f');
+    g+='<text x="'+x+'" y="'+(y+2*h+43)+'" text-anchor="middle" fill="#001868" font-size="14" font-weight="700">'+(S.reinv?'Reinvertir en tu plan':'Disponible para ti')+'</text>';
+    $('legend').textContent='Art. 151 · estimación del motor actual · sujeta a requisitos y situación fiscal';
+    sv.innerHTML=g;return;
+  }
   const pts=curve(),wv=wave(pts),max=Math.max(...wv,...pts)*1.15;Y=v=>PT+(base-PT)*(1-v/max);
   const path=a=>a.map((v,m)=>(m?'L':'M')+X(m).toFixed(1)+' '+Y(v).toFixed(1)).join('');
   g+='<defs><linearGradient id="lzAr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0830E8" stop-opacity=".28"/><stop offset="1" stop-color="#0830E8" stop-opacity=".02"/></linearGradient>'+
