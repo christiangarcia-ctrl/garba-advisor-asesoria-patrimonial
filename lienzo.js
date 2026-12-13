@@ -291,10 +291,24 @@ function drawChart(){
     const label=(x,y,t,size=16,color='#e5edf5')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" font-weight="600" fill="'+color+'">'+t+'</text>';
     g='<g transform="translate('+tx+' '+ty+') scale('+scale+')">';
     if(cur.chips){
-      const options=[[110,72],[510,72],[90,216],[530,216],[310,268]];
-      options.forEach(([x,y],i)=>{g+='<path d="M310 140 L'+x+' '+y+'" stroke="#7793ac" stroke-width="1.5" stroke-dasharray="4 5"/>'});
-      g+='<circle cx="310" cy="140" r="68" fill="#173952" stroke="#d9b875" stroke-width="2"/>'+label(310,133,'Tu estrategia',19)+label(310,158,money(S.pmt)+'/mes',23,'#efd39b');
-      options.forEach(([x,y],i)=>{const on=S.chip===i;g+='<g data-flex="'+i+'" tabindex="0" role="button" aria-label="'+esc(CHIPS[i][1])+'" style="cursor:pointer"><circle cx="'+x+'" cy="'+y+'" r="25" fill="'+(on?'#b28b48':'#224663')+'" stroke="#d9b875"/>'+label(x,y+7,CHIPS[i][0],23)+label(x,y+44,i===2?'Ajustar aportación':CHIPS[i][1],14)+'</g>'});
+      const options=[[110,72],[510,72],[90,216],[530,216],[310,258]];
+      const ICO=[
+        '<rect x="-7" y="-9" width="4.5" height="18" rx="1.5"/><rect x="2.5" y="-9" width="4.5" height="18" rx="1.5"/>',
+        '<path d="M0-9V9M-9 0H9"/>',
+        '<path d="M-5 8V-8M-9-4L-5-8L-1-4M5-8V8M1 4L5 8L9 4"/>',
+        '<path d="M0-9V3M-5-2L0 3L5-2M-9 8H9"/>',
+        '<path d="M-10 0L0-9L10 0M-7-2V8H7V-2M-2.5 8V2H2.5V8"/>'];
+      g+='<defs><radialGradient id="fxC" cx="50%" cy="35%"><stop offset="0" stop-color="#2a5273"/><stop offset="1" stop-color="#143049"/></radialGradient><linearGradient id="fxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d59c"/><stop offset="1" stop-color="#b68b36"/></linearGradient></defs>';
+      options.forEach(([x,y],i)=>{const on=S.chip===i;g+='<path d="M310 140 L'+x+' '+y+'" stroke="'+(on?'#d9b875':'#4f7089')+'" stroke-width="'+(on?2.5:1.5)+'" fill="none"/>'});
+      g+='<circle cx="310" cy="140" r="74" fill="none" stroke="#d9b875" stroke-opacity=".25"/><circle cx="310" cy="140" r="66" fill="url(#fxC)" stroke="#d9b875" stroke-width="2"/>'
+        +'<text x="310" y="124" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="1.4" fill="#a9c0d3">TU ESTRATEGIA</text>'
+        +'<text x="310" y="153" text-anchor="middle" font-size="27" font-weight="800" fill="#f1d59c">'+money(S.pmt)+'</text>'
+        +'<text x="310" y="172" text-anchor="middle" font-size="13" font-weight="600" fill="#a9c0d3">al mes</text>';
+      options.forEach(([x,y],i)=>{const on=S.chip===i;g+='<g data-flex="'+i+'" tabindex="0" role="button" aria-label="'+esc(CHIPS[i][1])+'" style="cursor:pointer">'
+        +(on?'<circle cx="'+x+'" cy="'+y+'" r="37" fill="#d9b875" fill-opacity=".18"/>':'')
+        +'<circle cx="'+x+'" cy="'+y+'" r="30" fill="'+(on?'url(#fxG)':'#1b3a54')+'" stroke="'+(on?'#f6e2b4':'#d9b875')+'" stroke-width="'+(on?2:1.5)+'"/>'
+        +'<g transform="translate('+x+' '+y+') scale(1.15)" fill="none" stroke="'+(on?'#10263d':'#e6c98a')+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none">'+ICO[i].replace(/<rect /g,'<rect fill="'+(on?'#10263d':'#e6c98a')+'" stroke="none" ')+'</g>'
+        +label(x,y+54,i===2?'Ajustar aportación':CHIPS[i][1],14,on?'#f1d59c':'#e5edf5')+'</g>'});
       $('legend').textContent='19 en adelante · opciones sujetas a condiciones contractuales';
     }else{
       g+=label(310,40,'Compromiso inicial',24,'#efd39b');
@@ -368,6 +382,7 @@ function drawChart(){
   const dot=(m,c)=>'<circle cx="'+X(m)+'" cy="'+Y(pts[m])+'" r="7" fill="'+(c||'#d9b875')+'" stroke="#fff" stroke-width="3"/>';
   if(!cur||cur.end)g+=dot(TOTAL)+callout(X(TOTAL),Y(pts[TOTAL])-16,money(calcMensual(D.fondo65))+' al mes','ingreso estimado desde los 65','left');
   if(cur&&cur.end){g+=callout(X(END<TOTAL?END:TOTAL)-34,Y(pts[TOTAL])+26,'Capital: '+mill(D.fondo65),'acumulado a los 65 · pesos de '+(START.getFullYear()+65-age),'left','#6b4d12');if(END<TOTAL)g+=dot(END)}
+  if(cur&&cur.range[1]===6&&(base-PT)>=260){const cxm=(PL+W-PR)/2,m=W<520,y0=PT+(base-PT)*(m?.2:.26);g+='<text x="'+cxm+'" y="'+y0+'" text-anchor="middle" style="font-size:'+(m?11:13)+'px;font-weight:800;letter-spacing:.2em;fill:#d9b875">TU PRIMER PASO</text><text x="'+cxm+'" y="'+(y0+(m?34:46))+'" text-anchor="middle" style="font-size:'+(m?22:36)+'px;font-weight:800;fill:#f3f6f9">Todo plan sólido empieza</text><text x="'+cxm+'" y="'+(y0+(m?62:90))+'" text-anchor="middle" style="font-size:'+(m?22:36)+'px;font-weight:800;fill:#f1d59c">con una decisión sencilla.</text><text x="'+cxm+'" y="'+(y0+(m?92:130))+'" text-anchor="middle" style="font-size:'+(m?13:18)+'px;font-weight:500;fill:#a9c0d3">Hoy eliges cuánto aportar. Lo demás lo vamos descubriendo juntos.</text>'}
   if(cur&&cur.range[1]===6)g+=dot(0)+callout(X(0)+14,Y(0)-18,'Hoy: '+money(S.pmt)+' al mes',dateAt(0),'right');
   if(cur&&cur.range[1]===18)g+=dot(18)+callout(X(18)+14,Y(pts[18])-20,'Mes 18: tu base está lista',dateAt(18)+' · se abren tus opciones','right');
   if(cur&&cur.chips)g+=dot(18)+dot(END)+callout(X(END)-14,Y(pts[END])-18,'Terminas de aportar',dateAt(END)+' · llevas '+mill(D.fondoPlan),'left');
