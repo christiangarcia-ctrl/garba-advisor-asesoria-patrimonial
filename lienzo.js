@@ -109,7 +109,7 @@ function renderSide(){
     }
   }else if(S.act===2){h=numSide()}
   else h=decSide();
-  restoreNodes();sd.innerHTML=h;wireSide();mountOriginals();
+  restoreNodes();sd.innerHTML=h;sd.classList.toggle('dk',S.act===2&&!S.duda);wireSide();mountOriginals();
 }
 function wireSide(){
   const sd=$('side');
@@ -132,6 +132,7 @@ function wireSide(){
   bind('cPmt','pmt',1);bind('cYrs','years',1);bind('cReg','reg');bind('iIng','ing',1);bind('cIng','ing',1);bind('cMeta','metaHoy',1);
   if($('cReinv'))$('cReinv').onchange=e=>{S.reinv=e.target.checked;recalc()};
   if($('toDec'))$('toDec').onclick=()=>goAct(3);
+  if($('adj'))$('adj').ontoggle=()=>{adjOpen=$('adj').open};
   // acto 3
   sd.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{S.dec=S.dec===b.dataset.dec?null:b.dataset.dec;if(S.dec)document.querySelector('[data-postcalc="decision"][data-value="'+({hoy:'today',agendar:'schedule',pensar:'think'}[S.dec])+'"]')?.click();render()});
   if($('back'))$('back').onclick=()=>{S.duda=false;render()};
@@ -174,6 +175,7 @@ function stepsFor(){
     fine:'Sujeto a las condiciones del plan: esquema de aportaciones cumplido y saldo promedio de al menos 50% de lo comprometido. Estimación, no garantizada.'});
   return s;
 }
+let adjOpen=false;
 function numSide(){
   const St=stepsFor(),cur=S.step?St[S.step-1]:null;let h;
   if(!cur)h='<div class="kicker">Tu número</div><h2>Así se construye <em>tu retiro</em>, paso a paso.</h2><p class="lead">Toca el primer paso abajo o usa las flechas.</p>';
@@ -184,14 +186,15 @@ function numSide(){
       (cur.ing?'<label class="ingl">Con un ingreso de $<input id="iIng" type="number" step="1000" value="'+S.ing+'"> al mes</label>':'')+
       (cur.fine?'<p class="fine">'+cur.fine+'</p>':'');}
   const bad=S.pmt<minPmt(S.years);
-  h+='<div class="grow"></div><div class="ctls">'+
+  const regTxt={'151':'Art. 151','93':'Art. 93','ninguno':'Sin beneficio fiscal'}[S.reg]||'Falta elegir régimen';
+  h+='<div class="grow"></div><details class="adj" id="adj"'+((adjOpen||bad||!S.reg)?' open':'')+'><summary><span><b>Ajustar escenario</b><small>'+money(S.pmt)+'/mes · '+yearsLabel(S.years)+' · '+regTxt+'</small></span><i aria-hidden="true"></i></summary><div class="ctls">'+
     '<label class="ctl'+(bad?' bad':'')+'">Aportas al mes<input id="cPmt" type="number" step="500" value="'+S.pmt+'"><span class="w">Mínimo '+money(minPmt(S.years))+' con '+(S.years<=14?'10 a 14':'15 a 25')+' años</span></label>'+
     '<label class="ctl">Durante<select id="cYrs">'+maxYears().map(y=>'<option value="'+y+'"'+(y==S.years?' selected':'')+'>'+yearsLabel(y)+'</option>').join('')+'</select></label>'+
     '<label class="ctl">Régimen<select id="cReg"><option value=""'+(!S.reg?' selected':'')+'>Selecciona tu régimen</option><option value="151"'+(S.reg==='151'?' selected':'')+'>Art. 151</option><option value="93"'+(S.reg==='93'?' selected':'')+'>Art. 93</option><option value="ninguno"'+(S.reg==='ninguno'?' selected':'')+'>Sin beneficio fiscal</option></select></label>'+
     '<label class="ctl">Meta al mes (hoy)<input id="cMeta" type="number" step="1000" value="'+(S.metaHoy||'')+'"></label>'+
     (S.reg==='151'?'<label class="ctl">Gana al mes (para la devolución)<input id="cIng" type="number" step="1000" placeholder="Ej. 45000" value="'+(S.ing||'')+'"></label>':'')+
     (S.reg==='151'?'<label class="chk"><input id="cReinv" type="checkbox"'+(S.reinv?' checked':'')+'>Reinvertir la devolución</label>':'')+
-    '</div><button class="go" id="toDec" style="margin-top:12px">Siguiente: tu decisión →</button>';
+    '</div></details><button class="go" id="toDec" style="margin-top:12px">Siguiente: tu decisión →</button>';
   return h;
 }
 
