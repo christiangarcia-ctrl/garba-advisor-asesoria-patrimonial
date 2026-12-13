@@ -319,7 +319,7 @@ function drawChart(){
       g='<defs><radialGradient id="sealB" cx="35%" cy="30%"><stop offset="0" stop-color="#4d7da0"/><stop offset="1" stop-color="#1c4160"/></radialGradient><radialGradient id="sealG" cx="35%" cy="30%"><stop offset="0" stop-color="#f6e2b4"/><stop offset="1" stop-color="#b68b36"/></radialGradient></defs>'+g;
       g+='<rect x="19" y="176" width="'+(18*28-4)+'" height="8" rx="4" fill="#d9b875"/><rect x="'+(19+18*28)+'" y="176" width="'+(600-19-18*28)+'" height="8" rx="4" fill="#35546d"/>';
       g+=label(19+9*28-2,212,'Compromiso: aportaciones 1 a 18',17)+label(19+18*28+(600-19-18*28)/2,212,'19 en adelante',15,'#efd39b');
-      g+=label(310,262,'Desde la aportación 19: tú decides',22,'#efd39b')+label(310,292,'Estas 18 aportaciones se mantienen invertidas; la etapa abre tus opciones.',14,'#b7c8d8');
+      g+=label(310,258,'Las letras chiquitas de este plan son solo estos 18 meses',19,'#efd39b')+label(310,290,'Desde la aportación 19, tú decides. Estas 18 se mantienen invertidas.',14,'#b7c8d8');
       $('legend').textContent='Representación de la estructura del plan, no del saldo ni del rendimiento.';
     }
     sv.innerHTML=g+'</g>';
