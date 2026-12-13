@@ -225,3 +225,8 @@ body.ga-lienzo{background:#0a1b2d}
 #gaLienzo .side.dk .ctl input,#gaLienzo .side.dk .ctl select{background:#fff}
 #gaLienzo .side.dk .chk{color:#eaf1f7}
 #gaLienzo .side.dk .chk input{accent-color:#d9b875}
+/* Calidez: foto de familia del folleto Allianz (ya usada en Respaldo), fondo sutil en «Tu porqué» */
+#gaLienzo .why{position:relative;overflow:hidden;isolation:isolate}
+#gaLienzo .why::before{content:"";position:absolute;inset:0;z-index:-2;background:url(img/allianz-familia.png) 50% 24%/cover no-repeat;transform:scaleX(-1)}
+#gaLienzo .why::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#10263dfa 0%,#10263df0 46%,#10263d70 100%)}
+@media(max-width:760px){#gaLienzo .why::after{background:linear-gradient(90deg,#10263df5,#10263dc8)}}
