@@ -230,3 +230,24 @@ body.ga-lienzo{background:#0a1b2d}
 #gaLienzo .why::before{content:"";position:absolute;inset:0;z-index:-2;background:url(img/allianz-familia.png) 50% 24%/cover no-repeat;transform:scaleX(-1)}
 #gaLienzo .why::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#10263dfa 0%,#10263df0 46%,#10263d70 100%)}
 @media(max-width:760px){#gaLienzo .why::after{background:linear-gradient(90deg,#10263df5,#10263dc8)}}
+/* Biblioteca de respuestas: mismo marco oscuro y dorado que la herramienta */
+body.ga-lienzo .ga-resources-panel{background:radial-gradient(ellipse at 18% -10%,#1f4468 0%,#0f2740 45%,#081726 100%)}
+body.ga-lienzo .ga-resources-panel-card{display:flex;flex-direction:column;height:100dvh;max-height:none;background:transparent;box-shadow:none;border-radius:0}
+body.ga-lienzo #gaQuestionLibrary{background:transparent;border:0;box-shadow:none;border-radius:0;padding:16px 190px 8px 28px;margin:0;color:#e5edf5}
+body.ga-lienzo #gaQuestionLibrary .ga-kicker{color:#d9b875;font:800 12px Montserrat,sans-serif;letter-spacing:.09em;text-transform:uppercase;margin:0 0 4px}
+body.ga-lienzo #gaQuestionLibrary h3{color:#fff;font:800 22px Montserrat,sans-serif;margin:0 0 10px}
+body.ga-lienzo #gaQuestionLibrary button{margin:3px 6px 3px 0;background:#ffffff14;color:#e5edf5;border:1px solid #d9b87566;border-radius:999px;padding:8px 14px;font:700 13px Montserrat,sans-serif;box-shadow:none;cursor:pointer}
+body.ga-lienzo #gaQuestionLibrary button:hover{border-color:#d9b875;background:#ffffff24}
+body.ga-lienzo #gaQuestionLibrary button.ga-relevant{background:#d9b875;color:#10263d;border-color:#d9b875}
+body.ga-lienzo .ga-slide-stage{flex:1;height:auto;min-height:0;padding:6px 28px 70px}
+body.ga-lienzo .ga-slide-frame{border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 10px 36px #0000004d}
+body.ga-lienzo .support-content{padding-bottom:30px}
+body.ga-lienzo .ga-slide-mode,body.ga-lienzo .ga-slide-meta,body.ga-lienzo .ga-resources-close{opacity:1}
+body.ga-lienzo .ga-slide-mode{left:28px;bottom:14px}
+body.ga-lienzo .ga-slide-meta{right:28px;bottom:12px}
+body.ga-lienzo .ga-slide-mode button{background:#ffffff14;color:#e5edf5;border:1px solid #d9b87566;border-radius:999px;padding:8px 14px}
+body.ga-lienzo .ga-slide-mode button strong{color:inherit}
+body.ga-lienzo .ga-slide-mode button.active{background:#d9b875;color:#10263d;border-color:#d9b875}
+body.ga-lienzo .ga-resources-close{top:16px;right:28px;background:#d9b875;color:#10263d;border:0;font:800 13px Montserrat,sans-serif;border-radius:999px;padding:0 18px}
+body.ga-lienzo .ga-slide-meta button{background:#ffffff14;color:#fff;border:1px solid #d9b87566;border-radius:999px}
+body.ga-lienzo #gaSupportContent[data-fiscal-filter] .support-fiscal{grid-template-columns:minmax(0,860px)!important}

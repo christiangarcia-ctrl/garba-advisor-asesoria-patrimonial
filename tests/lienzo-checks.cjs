@@ -56,7 +56,7 @@ module.exports=async function round4({make,load,origin,output,wait}){
  if(!(await p.locator('#adj').evaluate(e=>e.open)))await p.locator('#adj summary').click();
  await p.locator('#cReg').selectOption('93');assert.equal(await p.locator('#cReinv').count(),0);
  await p.evaluate(()=>GaLienzo.goStep(5));await shot('acto2-paso5-93');
- await p.locator('#duda').click();await p.locator('[data-dq="0"]').click();assert(await p.locator('#responseBody #gaSupportContent').isVisible());await shot('duda');
+ await p.locator('#duda').click();await p.locator('[data-dq="0"]').click();await p.locator('#gaResourcesPanel.show #gaSupportContent').waitFor({timeout:5000});assert(await p.locator('#gaResourcesPanel.show #gaSupportContent').isVisible(),'la respuesta debe abrirse en la vista amplia');assert.equal(await p.locator('#gaLienzo [data-dq="0"]').count(),1,'el panel debe volver a la lista de dudas');await shot('duda');await p.locator('#gaResourcesClose').click();
  await p.locator('#back').click();assert.equal(await p.evaluate(()=>GaLienzo.step),5);assert.equal(await p.evaluate(()=>GaLienzo.act),2);
  await p.locator('#toDec').click();assert.equal(await p.evaluate(()=>GaLienzo.act),3);
  await p.locator('[data-dec="pensar"]').click();assert.equal(await p.evaluate(()=>GaShell.postCalcChecks.decision),'think');

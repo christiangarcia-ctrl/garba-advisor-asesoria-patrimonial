@@ -428,10 +428,13 @@ function mountOriginals(){
   const go=document.createElement('button');go.className='go';go.textContent=S.dec==='pensar'?'Guardar y continuar':'Continuar →';go.onclick=()=>{if(S.dec==='hoy'&&!window.GA_FLOW_CLASSIC&&window.GaFicha){window.GaFicha.open();return}original('gaPostCalcContinue').click();if(original('gaPreopenView')?.style.display!=='none')suspend()};target.append(go);
  }
  if($('responseBody')&&S.dq!=null){
-  const slides=[8,5,4,8,8,11,10];if(!window.GaSupport?.render(slides[S.dq])){window.GaOpenResponse?.(slides[S.dq]);$('responseBody').textContent='';return}
-  if(S.dq===3||S.dq===4){window.GaSupport?.show('fiscal');original('gaSupportContent').dataset.fiscalFilter=S.dq===3?'151':'93'}
-  else if(original('gaSupportContent'))delete original('gaSupportContent').dataset.fiscalFilter;
-  move('gaSupportContent',$('responseBody'));
+  // Toda respuesta se abre en la vista amplia (misma de la biblioteca) y el panel vuelve a la lista de dudas.
+  const slides=[8,5,4,8,8,11,10],dq=S.dq,host=()=>original('gaSupportContent');
+  window.GaOpenResponse?.(slides[dq]);
+  if(dq===3||dq===4)requestAnimationFrame(()=>requestAnimationFrame(()=>{window.GaSupport?.show('fiscal');if(host())host().dataset.fiscalFilter=dq===3?'151':'93'}));
+  else if(host())delete host().dataset.fiscalFilter;
+  $('responseBody').textContent='';
+  setTimeout(()=>{if(S.dq===dq){S.dq=null;render()}},0);
  }
 }
 function suspend(){restoreNodes();root.hidden=true;document.body.classList.remove('ga-lienzo')}
