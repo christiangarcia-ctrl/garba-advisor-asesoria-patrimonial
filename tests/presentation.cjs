@@ -145,6 +145,8 @@ async function main(){
     await page.screenshot({path:path.join(output,'calculator-settings-desktop.png')});
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'gaMoreSettings');
+    // Con el 10 % por defecto este escenario ya no tiene brecha; el caso de prueba fija 8.8 % para ejercitar el flujo de brecha.
+    await page.evaluate(()=>{const r=document.getElementById('rate');r.value='8.8';r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}))});await wait(300);
     await page.locator('#gaTab-gap').click();
     await page.screenshot({path:path.join(output,'calculator-gap-desktop.png')});
     assert((await page.locator('#gaProjectionGap').innerText()).includes('Brecha'));
@@ -173,6 +175,7 @@ async function main(){
       const old=await make();await load(old,origin+'/baseline/index.html');await openCalc(old);
       const cases=[
         {regimenFiscal:'93',edad:32,years:15,metaHoy:25000,pmt:3000,lumpSum:0,rate:8.8,inflation:4,reinvertISR:false},
+        {regimenFiscal:'151',edad:36,years:25,metaHoy:30000,pmt:3500,lumpSum:0,rate:10,inflation:4,ingresoMensualCliente:45000,reinvertISR:true},
         {regimenFiscal:'ninguno',edad:45,years:10,metaHoy:32000,pmt:7500,lumpSum:100000,rate:10,inflation:5,reinvertISR:false},
         {regimenFiscal:'151',edad:35,years:20,metaHoy:40000,pmt:5000,lumpSum:0,rate:8.8,inflation:4,ingresoMensualCliente:100000,reinvertISR:true},
         {regimenFiscal:'151',edad:35,years:20,metaHoy:40000,pmt:5000,lumpSum:0,rate:8.8,inflation:4,ingresoMensualCliente:100000,reinvertISR:false},
