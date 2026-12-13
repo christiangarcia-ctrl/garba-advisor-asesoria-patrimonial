@@ -42,16 +42,18 @@ module.exports=async function round4({make,load,origin,output,wait}){
  await p.evaluate(()=>GaLienzo.goStep(0));
  console.log('PASS: new prototype visuals, institutional dialog and unchanged reportState during navigation.');
 
+ if(!(await p.locator('#adj').evaluate(e=>e.open)))await p.locator('#adj summary').click();
  await p.locator('#cReg').selectOption('151');
  for(let n=1;n<=6;n++){await p.locator('#next').click();assert.equal(await p.evaluate(()=>GaLienzo.step),n);if(n===3||n===5)await shot('acto2-paso'+n+'-151')}
  for(let n=5;n>=0;n--){await p.locator('#prev').click();assert.equal(await p.evaluate(()=>GaLienzo.step),n)}
  assert.equal(await p.locator('#adj').count(),1,'Ajustar escenario existe');
  assert.equal(await p.locator('#rate').inputValue(),'10','El rendimiento nominal por defecto es 10 %');
- await p.evaluate(()=>{document.getElementById('adj').open=true});
+ if(!(await p.locator('#adj').evaluate(e=>e.open)))await p.locator('#adj summary').click();
  await p.locator('#cPmt').fill('1000');await p.locator('#cPmt').dispatchEvent('change');assert(await p.locator('.ctl.bad').count()===1);
  await p.locator('#cPmt').fill('3500');await p.locator('#cPmt').dispatchEvent('change');
  await p.locator('#cReinv').uncheck();assert.equal(await p.locator('#reinvertISR').isChecked(),false);
  await p.locator('#cReinv').check();assert.equal(await p.locator('#reinvertISR').isChecked(),true);
+ if(!(await p.locator('#adj').evaluate(e=>e.open)))await p.locator('#adj summary').click();
  await p.locator('#cReg').selectOption('93');assert.equal(await p.locator('#cReinv').count(),0);
  await p.evaluate(()=>GaLienzo.goStep(5));await shot('acto2-paso5-93');
  await p.locator('#duda').click();await p.locator('[data-dq="0"]').click();assert(await p.locator('#responseBody #gaSupportContent').isVisible());await shot('duda');

@@ -132,7 +132,7 @@ function wireSide(){
   bind('cPmt','pmt',1);bind('cYrs','years',1);bind('cReg','reg');bind('iIng','ing',1);bind('cIng','ing',1);bind('cMeta','metaHoy',1);
   if($('cReinv'))$('cReinv').onchange=e=>{S.reinv=e.target.checked;recalc()};
   if($('toDec'))$('toDec').onclick=()=>goAct(3);
-  if($('adj'))$('adj').ontoggle=()=>{adjOpen=$('adj').open};
+  if($('adj')){const sm=$('adj').querySelector('summary');sm.onclick=()=>{adjOpen=!$('adj').open}}
   // acto 3
   sd.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{S.dec=S.dec===b.dataset.dec?null:b.dataset.dec;if(S.dec)document.querySelector('[data-postcalc="decision"][data-value="'+({hoy:'today',agendar:'schedule',pensar:'think'}[S.dec])+'"]')?.click();render()});
   if($('back'))$('back').onclick=()=>{S.duda=false;render()};
@@ -330,9 +330,20 @@ function drawChart(){
     const scale=Math.min(W/660,H/300),tx=(W-660*scale)/2,ty=(H-300*scale)/2;
     const label=(x,y,t,size=16,c='#e5edf5')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" font-weight="600" fill="'+c+'">'+t+'</text>';
     g='<g transform="translate('+tx+' '+ty+') scale('+scale+')">';
-    g+=label(330,32,'Tu ahorro y tu declaración anual',22,'#efd39b');
-    [[110,'Aportación mensual',money(S.pmt)],[330,'Recuperación fiscal estimada',money(D.dev1)],[550,S.reinv?'Reinvertir en tu plan':'Disponible para ti',S.reinv?'Reinversión':'Liquidez']].forEach(([x,t,v],i)=>{g+='<rect x="'+(x-98)+'" y="90" width="196" height="112" rx="14" fill="#224663" stroke="#7894ab"/>'+label(x,120,t,12)+label(x,165,v,24,'#efd39b');if(i<2)g+=label(x+110,151,'›',26,'#efd39b')});
-    g+=label(330,245,'Estimación del primer año · Art. 151',16)+'</g>';
+    const IC=[
+      '<ellipse cx="0" cy="-5" rx="9" ry="4"/><path d="M-9-5V5C-9 7.5 9 7.5 9 5V-5M-9 0C-9 2.5 9 2.5 9 0"/>',
+      '<path d="M-7-10H3L8-5V10H-7ZM3-10V-5H8M-3 5L3-1"/><circle cx="-3" cy="-1" r="1" /><circle cx="3" cy="5" r="1"/>',
+      S.reinv?'<path d="M9-3A9 9 0 1 0 10 3M9-10V-3H2"/>':'<rect x="-10" y="-7" width="20" height="15" rx="3"/><path d="M-10-2H10M4 3h3"/>'];
+    g='<defs><linearGradient id="fxG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d59c"/><stop offset="1" stop-color="#b68b36"/></linearGradient><linearGradient id="fxK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27506f"/><stop offset="1" stop-color="#1a3b55"/></linearGradient></defs>'+g;
+    g+=label(330,30,'Tu ahorro y tu declaración anual',21,'#efd39b');
+    const cards=[[110,'Aportas cada mes',money(S.pmt),26,0],[330,'Recuperación fiscal estimada',money(D.dev1),30,1],[550,S.reinv?'Reinvertir en tu plan':'Disponible para ti',S.reinv?'Vuelve a tu plan':'Liquidez',S.reinv?19:24,0]];
+    [0,1].forEach(i=>{const x1=cards[i][0]+102,x2=cards[i+1][0]-102;g+='<path d="M'+x1+' 138H'+(x2-7)+'" stroke="#d9b875" stroke-width="2" stroke-linecap="round"/><path d="M'+(x2-13)+' 131L'+(x2-5)+' 138L'+(x2-13)+' 145" fill="none" stroke="#d9b875" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'});
+    cards.forEach(([x,t,v,fs,hi],i)=>{
+      g+='<rect x="'+(x-98)+'" y="56" width="196" height="164" rx="16" fill="'+(hi?'#2b5675':'url(#fxK)')+'" stroke="'+(hi?'#d9b875':'#5f819a')+'" stroke-width="'+(hi?2:1.2)+'"/>'
+       +'<circle cx="'+x+'" cy="96" r="25" fill="'+(hi?'url(#fxG2)':'#143049')+'" stroke="'+(hi?'#f6e2b4':'#d9b875')+'" stroke-width="1.5"/>'
+       +'<g transform="translate('+x+' 96) scale(1.05)" fill="none" stroke="'+(hi?'#10263d':'#e6c98a')+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+IC[i]+'</g>'
+       +label(x,148,t,11.5,'#c4d4e2')+label(x,192,v,fs,hi?'#f6e2b4':'#efd39b')});
+    g+=label(330,252,'Estimación del primer año · Art. 151',15,'#a9c0d3')+'</g>';
     $('legend').textContent='Sujeto a límites, requisitos y situación fiscal individual.';
     sv.innerHTML=g;return;
   }

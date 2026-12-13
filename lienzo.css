@@ -176,7 +176,8 @@ body.ga-lienzo{background:#0a1b2d}
 /* Movimiento: entradas suaves en cada cambio de paso y respuesta al cursor */
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
-#gaLienzo .chart svg>*{animation:fadein .5s ease both}
+@keyframes lzin{from{opacity:0}}
+#gaLienzo .chart svg>*{animation:lzin .5s ease both}
 #gaLienzo .chart .detail{animation:rise .35s cubic-bezier(.2,.7,.2,1) both}
 #gaLienzo .seal{animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both;transform-box:fill-box;transform-origin:center}
 #gaLienzo .hero b{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
