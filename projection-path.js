@@ -9,7 +9,7 @@ let AGE,START=new Date(),PMT,YEARS,DATA={},TOTAL,M60,END,reg,REINV,ING;
 let step=0,chip=null;
 const calcMensual=f=>f===reportState.fondo65?reportState.ingreso65:reportState.ingreso60;
 const money=v=>'$'+Math.round(v||0).toLocaleString('es-MX');
-const mill=v=>v<1e6?money(v):'$'+(v/1e6).toLocaleString('es-MX',{maximumFractionDigits:1})+' millones';
+const mill=v=>money(v); // sin redondeo: pantalla y propuesta muestran la misma cifra (Christian, 2026-12-14)
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const dateAt=m=>{const d=new Date(START);d.setMonth(d.getMonth()+m);return MESES[d.getMonth()]+' '+d.getFullYear()};
 // Interpolación visual de los saldos anuales existentes, sin simular rendimientos.

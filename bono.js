@@ -16,13 +16,13 @@ function pct(years,annual){
   if(years<20)return [.30,.40,.50,.60][tier];
   return [.55,.65,.75,1][tier];
 }
-/* o: {pmt (aportación mensual inicial), years (plazo comprometido en años), edad, rAcc (% anual del fondo), infl (% anual)}
+/* o: {pmt (aportación mensual inicial), years (plazo comprometido en años), edad, rAcc (% anual del fondo), infl (% anual), hasta (edad hasta la que aporta; 65 si no se indica)}
    Devuelve null si no hay bono. Montos en pesos nominales de cada fecha. */
 function calc(o){
   const years=Number(o.years),pmt=Number(o.pmt),edad=Number(o.edad);
   if(!(years>0)||!(pmt>0)||!(edad>0))return null;
   const annual=pmt*12,p=pct(years,annual);if(!p)return null;
-  const total=Math.max(0,Math.round((65-edad)*12)),creditMonth=Math.min(Math.round(years*12),total);
+  const total=Math.max(0,Math.round(((Number(o.hasta)||65)-edad)*12)),creditMonth=Math.min(Math.round(years*12),total);
   if(creditMonth<12)return null;
   const inicial=annual*p;
   const rb=Math.min((Number(o.infl)||4)/100+.05,.09),mb=Math.pow(1+rb,1/12)-1;

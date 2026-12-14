@@ -2528,6 +2528,14 @@ function calcAccum(){
   }
   const fondo65=saldo;
   const fondo65SinISR=saldoSinISR;
+  // Saldo al fin del plazo si el cliente sigue aportando después de los 65 (casilla del lienzo, Art. 151). No cambia ninguna cifra a los 65.
+  let fondoFin=saldo,pmtFin=pmtYear;
+  for(let yr=yrsAport;yr<years;yr++){
+    pmtFin*=(1+infl);let aport=0;
+    for(let k=0;k<freq;k++){fondoFin*=(1+i);fondoFin+=pmtFin;aport+=pmtFin;}
+    if(regimen==='151'&&reinv&&isrPct>0) fondoFin+=Math.min(aport,topeDeducible)*isrPct;
+  }
+  reportState.fondoFin=fondoFin;
   const rendimiento=fondo65-totalAportado;
   const edadFinPlan=edad+yrsAport;
   const aportacionAnualPrimerAno=pmt0*12;
