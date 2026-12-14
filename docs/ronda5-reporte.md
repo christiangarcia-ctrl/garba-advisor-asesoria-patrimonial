@@ -47,7 +47,13 @@ Base: `57c873f` (conservado). Motor financiero, fórmulas, tasas, bono.js, PDF y
 - Fiscal («Te devuelven»): tres tarjetas con iconos y flujo; recuperación resaltada. Bono: franja del primer año tenue (corregida la animación que anulaba la opacidad SVG).
 - Rendimiento de referencia por defecto: 10 % (decisión de Christian, 2026-12-12; antes 8.8 %). Propuestas ya entregadas no se modifican.
 - «Tu porqué»: foto de familia del folleto Allianz como fondo sutil (misma de «Respaldo Allianz»).
+- «Tu base»: frase de cierre «Las letras chiquitas de este plan son solo estos 18 meses / Desde la aportación 19, tú decides» (idea de Christian).
+- Respuestas a dudas (dinero, PPR, volatilidad, Art. 151/93) abren en vista amplia; el panel izquierdo vuelve a la lista. Biblioteca de respuestas enmarcada con el estilo oscuro/dorado de la herramienta.
+- Costos: «tres cargos del plan y uno solo si retiras antes de tiempo»; nota: cifras del folleto, lo cobrado está en la carátula y los topes en las CG.
+- Prueba `lienzo-checks.cjs` actualizada para la nueva ruta de respuestas. Suite completa en PASS (commit `fe856a2`).
 
 ## No hecho (registrado)
 - Prueba en Meet real o con personas; abrir el comunicado original de AM Best.
 - CG del Art. 93 no revisadas cláusula por cláusula.
+- Lámina de respaldo de Allianz (imagen) dice «más de 70 países»; el panel verificado dice «casi 70». No se alteró la imagen; decisión pendiente de Christian.
+- Vista móvil de «Tu porqué» con foto y de la biblioteca no revisada a ojo (solo suite responsive).
