@@ -3579,6 +3579,7 @@ function updateDiagnosisRecommendation(){
 }}
 
  function persistSession(){
+   if(window.gaLimpiando)return;
    if(window.garbaIdentified){try{window.GaV2?.touch?.()}catch(e){}return}
    try{
      const snapshot=data();
@@ -3611,7 +3612,7 @@ function updateDiagnosisRecommendation(){
    const fiscal=$('gaTax').value;
    if($('nombreOpt'))$('nombreOpt').value=$('gaName').value;
    if($('edad'))$('edad').value=$('gaAge').value;
-   if($('years'))$('years').value=String(snapYears((+$('gaRetireAge').value||65)-(+ $('gaAge').value||18)));
+   if($('years')&&!$('years').dataset.custom)$('years').value=String(snapYears((+$('gaRetireAge').value||65)-(+ $('gaAge').value||18)));
    if($('metaHoy'))$('metaHoy').value=$('gaGoal').value;
    if($('pmt'))$('pmt').value=realPmt;
    if($('regimenFiscal')){
@@ -4150,7 +4151,7 @@ function openPreopen(from){if(window.GaV2?.active&&from==='later'){window.GaV2.s
 (function(){
   const KEY='garbaAdvisorSessionV111';
   if(window.garbaIdentified)return;
-  function save(){
+  function save(){if(window.gaLimpiando)return;
     try{
       const fields={};
       document.querySelectorAll('input,select,textarea').forEach(el=>{

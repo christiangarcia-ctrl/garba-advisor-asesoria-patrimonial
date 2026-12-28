@@ -1,7 +1,7 @@
 /* Ronda 4. Presentation adapted verbatim from docs/maqueta/lienzo.html. */
 (function(){
 'use strict';
-const root=document.createElement('section');root.id='gaLienzo';root.hidden=true;root.innerHTML='\n<div class="top">\n  <img src="img/logo-garba.png" alt="GarBa">\n  <div class="who"><b id="tName">Tu plan de retiro</b><span>Asesoría con Christian García · Distribuidor autorizado Allianz</span></div>\n  <div class="acts" id="acts"></div>\n  <button class="duda" id="respaldo">Respaldo Allianz</button>\n  <button class="duda" id="duda">¿Tienes una duda?</button>\n  <details id="lMenu"><summary aria-label="Menú del asesor">⋯</summary><div class="menu" id="lMenuItems"></div></details>\n</div>\n<main class="stage">\n  <aside class="side" id="side"></aside>\n  <section class="canvas">\n    <div class="headrow">\n      <div class="why" id="why"></div>\n      <div class="hero" id="hero"></div>\n    </div>\n    <div class="chart"><div class="legend" id="legend"></div><div class="detail" id="detail" hidden></div><svg id="svg" aria-label="Tu retiro"></svg>\n      <div class="disc">Gráfica ilustrativa, sin escala de rendimiento ni garantía de crecimiento. Las inversiones pueden apreciarse o depreciarse.</div></div>\n    <div class="steps" id="steps"></div>\n  </section>\n</main>\n';document.body.append(root);
+const root=document.createElement('section');root.id='gaLienzo';root.hidden=true;root.innerHTML='\n<div class="top">\n  <img src="img/logo-garba.png" alt="GarBa">\n  <div class="who"><b id="tName">Tu plan de retiro</b><span>Asesoría con Christian García · Distribuidor autorizado Allianz</span></div>\n  <div class="acts" id="acts"></div>\n  <button class="duda" id="limpiar" title="Empezar una asesoría nueva">Limpiar</button>\n  <button class="duda" id="respaldo">Respaldo Allianz</button>\n  <button class="duda" id="duda">¿Tienes una duda?</button>\n  <details id="lMenu"><summary aria-label="Menú del asesor">⋯</summary><div class="menu" id="lMenuItems"></div></details>\n</div>\n<main class="stage">\n  <aside class="side" id="side"></aside>\n  <section class="canvas">\n    <div class="headrow">\n      <div class="why" id="why"></div>\n      <div class="hero" id="hero"></div>\n    </div>\n    <div class="chart"><div class="legend" id="legend"></div><div class="detail" id="detail" hidden></div><svg id="svg" aria-label="Tu retiro"></svg>\n      <div class="disc">Gráfica ilustrativa, sin escala de rendimiento ni garantía de crecimiento. Las inversiones pueden apreciarse o depreciarse.</div></div>\n    <div class="steps" id="steps"></div>\n  </section>\n</main>\n';document.body.append(root);
 
 // ===================== estado =====================
 const money=v=>'$'+Math.round(v).toLocaleString('es-MX');
@@ -42,14 +42,15 @@ const Q=[
  {k:'freno',label:'Te había frenado',t:'¿Qué te había <em>frenado</em> hasta hoy?',opts:[['Temor a comprometerme'],['Prioricé otros gastos'],['No encontraba una propuesta adecuada'],['Estuve a punto de contratar uno']]},
  {k:'metaHoy',label:'Te gustaría recibir',t:'¿Cuánto te gustaría <em>recibir al mes</em> en tu retiro?',num:true,unit:'al mes, en pesos de hoy',ph:'30000',money:true},
  {k:'pmt',label:'Puedes apartar',t:'¿Cuánto puedes <em>apartar cada mes</em> sin apretarte?',num:true,unit:'al mes',ph:'3000',money:true,fine:'Sin forzar tu presupuesto: primero un escenario que sí puedas sostener.'},
- {k:'ing',label:'Ganas al mes',t:'¿Cuánto <em>ganas al mes</em>, aproximadamente?',num:true,unit:'al mes',ph:'45000',money:true,optional:true,fine:'Con esto calculamos cuánto te devuelven de impuestos si eliges el Art. 151. Un aproximado basta.'},
+ {k:'ing',label:'Ganas al mes',t:'¿Cuánto <em>ganas al mes</em> antes de impuestos, aproximadamente?',num:true,unit:'al mes',ph:'45000',money:true,optional:true,fine:'Con esto calculamos cuánto te devuelven de impuestos si eliges el Art. 151. Un aproximado basta.'},
 ];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtAns=(q,v)=>v==null||v===''?'':q.k==='edad'?v+' años':q.money?money(v):esc(v);
 
 // Read the existing calculation engine, never a second simulation.
 let D=null,busy=false;
-function maxYears(){return [10,15,20,25]} // plazos permitidos; el motor deja de sumar aportaciones a los 65
+const PLAZOS=[10,15,20,25]; // accesos rápidos; con «Otro» se captura cualquier año entre 10 y 25
+function yearOptions(){const y=Number(S.years);return [...new Set([...PLAZOS,...(y>=10&&y<=25?[y]:[])])].sort((a,b)=>a-b)} // el motor deja de sumar aportaciones a los 65
 const yearsLabel=y=>y+' años'+(S.edad&&S.edad+y>65&&!(S.reg==='151'&&S.sigue)?' · aportas hasta los 65':'');
 // Casilla (Christian, 2026-12-14): Art. 151, cliente que seguirá productivo después de los 65 → aporta el plazo completo.
 const sigue=()=>S.reg==='151'&&!!S.sigue&&S.edad+Number(S.years)>65;
@@ -57,7 +58,7 @@ function recalc(){
  if(busy)return;busy=true;
  try{
  if(S.edad&&S.pmt){
-  emit('edad',S.edad);const ok=maxYears();if(ok.length&&!ok.includes(Number(S.years)))emit('years',ok.at(-1));
+  emit('edad',S.edad);const y=Number(S.years);if(!(Number.isInteger(y)&&y>=10&&y<=25))emit('years',25);
   emit('pmt',S.pmt);if(S.metaHoy)emit('metaHoy',S.metaHoy);
   window.calcAccum();window.updateSuggestion?.();
   D={...reportState,dev1:reportState.devolucionFiscalPrimerAnoVista,impacto65:reportState.impactoISR65,sug:reportState.pmtSugerido,infl:reportState.infl};
@@ -68,12 +69,20 @@ function recalc(){
 const $=id=>root.querySelector('#'+id);
 function render(){renderTop();renderSide();renderCanvas();document.dispatchEvent(new Event('ga:lienzo-state'))}
 
+// Asesoría nueva: la actual queda en «Sesiones guardadas» (las últimas 7); solo se borra lo que se restaura al abrir.
+function limpiar(){
+  if(!confirm('¿Limpiar y empezar una asesoría nueva?\n\nLa actual queda en «¿Retomas una sesión guardada?».'))return;
+  window.gaLimpiando=true;
+  try{localStorage.removeItem('gaAdvisorSession');sessionStorage.clear()}catch(e){}
+  location.replace(location.pathname);
+}
 function renderTop(){
   $('tName').textContent=S.nombre?'El plan de retiro de '+S.nombre:'Tu plan de retiro';
   const A=[['Tu porqué'],['Tu número'],['Tu decisión']];
   $('acts').innerHTML=A.map((a,i)=>'<button class="act'+(S.act===i+1?' on':S.act>i+1?' done':'')+'" data-a="'+(i+1)+'"><i>'+(S.act>i+1?'✓':i+1)+'</i>'+a[0]+'</button>').join('');
   $('acts').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>goAct(+b.dataset.a));
   $('duda').classList.toggle('on',S.duda);
+  $('limpiar').onclick=limpiar;
   $('respaldo').onclick=()=>{let panel=$('respaldoPanel');if(!panel){panel=document.createElement('dialog');panel.id='respaldoPanel';panel.className='respaldo';panel.innerHTML='<div class="kicker">Respaldo</div><h2>¿Qué respalda tu dinero?</h2><p class="lead">Tu contrato es directamente con Allianz México.</p><div class="rp-stats"><div><strong>97 millones</strong><span>Clientes del grupo · cierre 2025</span></div><div><strong>Casi 70</strong><span>Países · grupo Allianz</span></div><div><strong>A+</strong><span>Fortaleza financiera superior · Allianz México · AM Best, 27/03/2026</span></div></div><p class="rp-src">Fuentes: <a href="https://www.allianz.com/en/about-us/company/products-services.html" target="_blank" rel="noopener noreferrer">Allianz Group (cifras al 31-dic-2025)</a> · <a href="https://www.businesswire.com/news/home/20260327986300/en/" target="_blank" rel="noopener noreferrer">AM Best, comunicado del 27-mar-2026</a>. Las calificaciones pueden cambiar.</p><div class="rp-points"><div><b>Contratación directa</b><p>Yo soy tu asesor. No recibo ni administro tus aportaciones.</p></div><div><b>Supervisión y solvencia</b><p>Las aseguradoras en México están sujetas a supervisión de la CNSF y a requisitos de reservas y capital.</p></div><div><b>Protección y rendimiento</b><p>El respaldo institucional no significa que el rendimiento de las inversiones esté garantizado. Los derechos y condiciones dependen de tu contrato.</p></div></div><button id="closeRespaldo" class="go">Volver a la asesoría</button>';root.append(panel);$('closeRespaldo').onclick=()=>panel.close()}panel.showModal()};
 }
 function goAct(a){
@@ -132,11 +141,16 @@ function wireSide(){
   // acto 2
   sd.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{const i=+b.dataset.chip;S.chip=S.chip===i?null:i;render()});
   const bind=(id,k,num)=>{const e=$(id);if(!e)return;e.onkeydown=ev=>ev.stopPropagation();e.onchange=()=>{S[k]=num?+e.value:e.value;recalc()}};
-  bind('cPmt','pmt',1);bind('cYrs','years',1);bind('cReg','reg');bind('iIng','ing',1);bind('cIng','ing',1);bind('cMeta','metaHoy',1);
+  bind('cPmt','pmt',1);
+  const plazo=(v,custom)=>{original('years').dataset.custom=custom?'1':'';S.years=v;recalc()};
+  if($('cYrs')){$('cYrs').onkeydown=e=>e.stopPropagation();$('cYrs').onchange=e=>{if(e.target.value==='otro'){S.otro=true;adjOpen=true;render();$('cYrsOtro').select()}else{S.otro=false;plazo(+e.target.value,false)}}}
+  if($('cYrsOtro')){const o=$('cYrsOtro');o.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')o.blur()};o.onchange=()=>{const v=Math.round(+o.value);if(!(v>=10&&v<=25)){o.setCustomValidity('El plan va de 10 a 25 años.');o.reportValidity();return}plazo(v,true)};o.oninput=()=>o.setCustomValidity('')}bind('cReg','reg');bind('iIng','ing',1);bind('cIng','ing',1);bind('cMeta','metaHoy',1);
   if($('cReinv'))$('cReinv').onchange=e=>{S.reinv=e.target.checked;recalc()};
   if($('cSigue'))$('cSigue').onchange=e=>{S.sigue=e.target.checked;render()};
   if($('toDec'))$('toDec').onclick=()=>goAct(3);
   if($('adj')){const sm=$('adj').querySelector('summary');sm.onclick=()=>{adjOpen=!$('adj').open}}
+  if($('isr')){const sm=$('isr').querySelector('summary');sm.onclick=()=>{isrOpen=!$('isr').open}}
+  bind('cBruto','ing',1);
   // acto 3
   sd.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{S.dec=S.dec===b.dataset.dec?null:b.dataset.dec;if(S.dec)document.querySelector('[data-postcalc="decision"][data-value="'+({hoy:'today',agendar:'schedule',pensar:'think'}[S.dec])+'"]')?.click();render()});
   if($('back'))$('back').onclick=()=>{S.duda=false;render()};
@@ -190,7 +204,21 @@ function stepsFor(){
     fine:'Sujeto a las condiciones del plan: esquema de aportaciones cumplido y saldo promedio de al menos 50% de lo comprometido. Estimación, no garantizada.'});
   return s;
 }
-let adjOpen=false;
+let adjOpen=false,isrOpen=false;
+// ISR aproximado con la tarifa anual del motor sobre 12 meses de sueldo bruto; la devolución usa la misma fórmula que calcAccum.
+function isrInfo(){
+  const m=Number(S.ing);if(!(m>0))return null;
+  const base=m*12,t=window.tramoISR(base),anual=t.cuota+(base-t.li)*t.tasa;
+  return {anual,mensual:anual/12,dev:Math.min((Number(S.pmt)||0)*12,window.topeDeducible151(base))*t.tasa};
+}
+function isrBox(){
+  const r=isrInfo();
+  return '<details class="adj isr" id="isr"'+(isrOpen?' open':'')+'><summary><span><b>¿Cuánto ISR te quitan?</b><small>'+(r?'Aprox. '+money(r.mensual)+' al mes':'Calcúlalo con tu sueldo bruto')+'</small></span><i aria-hidden="true"></i></summary><div class="ctls">'+
+    '<label class="ctl full">Sueldo bruto al mes<input id="cBruto" type="number" step="1000" placeholder="Ej. 45000" value="'+(S.ing||'')+'"></label>'+
+    (r?'<div class="isr-res"><span>ISR que te retienen (aprox.)</span><b>'+money(r.mensual)+' al mes</b><small>'+money(r.anual)+' al año</small></div>'+
+      '<div class="isr-res dev"><span>Devolución con Art. 151 (aprox.)</span><b>'+money(r.dev)+' al año</b><small>Aportando '+money(S.pmt)+' al mes, primer año</small></div>':'')+
+    '<p class="fine full">Estimación para sueldo asalariado: no considera aguinaldo, ingresos exentos, subsidio al empleo ni IMSS. El dato exacto está en tu recibo de nómina.</p></div></details>';
+}
 function numSide(){
   const St=stepsFor(),cur=S.step?St[S.step-1]:null;let h;
   if(!cur)h='<div class="kicker">Tu número</div><h2>Así se construye <em>tu retiro</em>, paso a paso.</h2><p class="lead">Toca el primer paso abajo o usa las flechas.</p>';
@@ -204,13 +232,14 @@ function numSide(){
   const regTxt={'151':'Art. 151','93':'Art. 93','ninguno':'Sin beneficio fiscal'}[S.reg]||'Falta elegir régimen';
   h+='<div class="grow"></div><details class="adj" id="adj"'+((adjOpen||bad||!S.reg)?' open':'')+'><summary><span><b>Ajustar escenario</b><small>'+money(S.pmt)+'/mes · '+yearsLabel(S.years)+' · '+regTxt+'</small></span><i aria-hidden="true"></i></summary><div class="ctls">'+
     '<label class="ctl'+(bad?' bad':'')+'">Aportas al mes<input id="cPmt" type="number" step="500" value="'+S.pmt+'"><span class="w">Mínimo '+money(minPmt(S.years))+' con '+(S.years<=14?'10 a 14':'15 a 25')+' años</span></label>'+
-    '<label class="ctl">Durante<select id="cYrs">'+maxYears().map(y=>'<option value="'+y+'"'+(y==S.years?' selected':'')+'>'+yearsLabel(y)+'</option>').join('')+'</select></label>'+
+    '<label class="ctl">Durante<select id="cYrs">'+yearOptions().map(y=>'<option value="'+y+'"'+(y==S.years&&!S.otro?' selected':'')+'>'+yearsLabel(y)+'</option>').join('')+'<option value="otro"'+(S.otro?' selected':'')+'>Otro…</option></select></label>'+
+    (S.otro?'<label class="ctl">¿Cuántos años? (10 a 25)<input id="cYrsOtro" type="number" min="10" max="25" step="1" placeholder="Ej. 12" value="'+S.years+'"></label>':'')+
     '<label class="ctl">Régimen<select id="cReg"><option value=""'+(!S.reg?' selected':'')+'>Selecciona tu régimen</option><option value="151"'+(S.reg==='151'?' selected':'')+'>Art. 151</option><option value="93"'+(S.reg==='93'?' selected':'')+'>Art. 93</option><option value="ninguno"'+(S.reg==='ninguno'?' selected':'')+'>Sin beneficio fiscal</option></select></label>'+
     '<label class="ctl">Meta al mes (hoy)<input id="cMeta" type="number" step="1000" value="'+(S.metaHoy||'')+'"></label>'+
     (S.reg==='151'&&S.edad+Number(S.years)>65?'<label class="chk"><input id="cSigue" type="checkbox"'+(S.sigue?' checked':'')+'>Sigue aportando después de los 65</label>':'')+
-    (S.reg==='151'?'<label class="ctl">Gana al mes (para la devolución)<input id="cIng" type="number" step="1000" placeholder="Ej. 45000" value="'+(S.ing||'')+'"></label>':'')+
+    (S.reg==='151'?'<label class="ctl">Sueldo bruto al mes<input id="cIng" type="number" step="1000" placeholder="Ej. 45000" value="'+(S.ing||'')+'"></label>':'')+
     (S.reg==='151'?'<label class="chk"><input id="cReinv" type="checkbox"'+(S.reinv?' checked':'')+'>Reinvertir la devolución</label>':'')+
-    '</div></details><button class="go" id="toDec" style="margin-top:12px">Siguiente: tu decisión →</button>';
+    '</div></details>'+isrBox()+'<button class="go" id="toDec" style="margin-top:12px">Siguiente: tu decisión →</button>';
   return h;
 }
 

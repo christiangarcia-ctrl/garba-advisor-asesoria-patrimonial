@@ -251,3 +251,5 @@ body.ga-lienzo .ga-slide-mode button.active{background:#d9b875;color:#10263d;bor
 body.ga-lienzo .ga-resources-close{top:16px;right:28px;background:#d9b875;color:#10263d;border:0;font:800 13px Montserrat,sans-serif;border-radius:999px;padding:0 18px}
 body.ga-lienzo .ga-slide-meta button{background:#ffffff14;color:#fff;border:1px solid #d9b87566;border-radius:999px}
 body.ga-lienzo #gaSupportContent[data-fiscal-filter] .support-fiscal{grid-template-columns:minmax(0,860px)!important}
+/* Apartado de ISR (2026-12-28) */
+#gaLienzo .side .adj{flex-shrink:0}#gaLienzo .top .duda,#gaLienzo .top .act{white-space:nowrap}#gaLienzo .isr .full{grid-column:1/-1}#gaLienzo .isr-res{display:flex;flex-direction:column;gap:2px;background:#ffffff12;border-radius:10px;padding:9px 11px;color:#f3f6f9}#gaLienzo .isr-res span{font-size:11px;color:#a9c0d3;font-weight:700}#gaLienzo .isr-res b{font-size:17px;font-weight:800}#gaLienzo .isr-res.dev b{color:#6fe0ae}#gaLienzo .isr-res small{font-size:11px;color:#a9c0d3}
