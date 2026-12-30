@@ -109,7 +109,7 @@ function renderSide(){
     }else if(S.q==='resumen'){
       h='<div class="kicker">'+(S.pdp?'Punto de partida':'Esto es lo que entendí')+'</div><h2>'+(S.pdp?(S.nombre?esc(S.nombre)+', esto ':'Esto ')+'es lo que <em>ya me contaste</em>.':'Esto es lo que <em>entendí de ti</em>.')+'</h2>'+
         '<p class="lead" style="margin-bottom:14px">'+(S.pdp?'Con eso ya dibujamos tu retiro. ¿Sigue siendo así?':'¿Te representa?')+'</p>'+hist()+
-        '<div class="grow"></div><button class="go" id="toNum">Sí, así es · ver mi número →</button><button class="link" id="fix">Quiero ajustar algo</button>';
+        '<div class="grow"></div><div class="foot"><button class="go" id="toNum">Sí, así es · ver mi número →</button><button class="link" id="fix">Quiero ajustar algo</button></div>';
     }else{
       const q=Q[S.q],n=Q.length;
       h='<div class="kicker">Tu porqué · '+(S.q+1)+' de '+n+'</div>'+hist()+'<h2>'+q.t+'</h2>';
@@ -148,8 +148,8 @@ function wireSide(){
   if($('cReinv'))$('cReinv').onchange=e=>{S.reinv=e.target.checked;recalc()};
   if($('cSigue'))$('cSigue').onchange=e=>{S.sigue=e.target.checked;render()};
   if($('toDec'))$('toDec').onclick=()=>goAct(3);
-  if($('adj')){const sm=$('adj').querySelector('summary');sm.onclick=()=>{adjOpen=!$('adj').open}}
-  if($('isr')){const sm=$('isr').querySelector('summary');sm.onclick=()=>{isrOpen=!$('isr').open}}
+  if($('adj')){const sm=$('adj').querySelector('summary');sm.onclick=()=>{adjOpen=!$('adj').open;if(adjOpen&&$('isr')){isrOpen=false;$('isr').open=false}}}
+  if($('isr')){const sm=$('isr').querySelector('summary');sm.onclick=()=>{isrOpen=!$('isr').open;if(isrOpen&&$('adj')){adjOpen=false;$('adj').open=false}}}
   bind('cBruto','ing',1);
   // acto 3
   sd.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{S.dec=S.dec===b.dataset.dec?null:b.dataset.dec;if(S.dec)document.querySelector('[data-postcalc="decision"][data-value="'+({hoy:'today',agendar:'schedule',pensar:'think'}[S.dec])+'"]')?.click();render()});
@@ -239,7 +239,7 @@ function numSide(){
     (S.reg==='151'&&S.edad+Number(S.years)>65?'<label class="chk"><input id="cSigue" type="checkbox"'+(S.sigue?' checked':'')+'>Sigue aportando después de los 65</label>':'')+
     (S.reg==='151'?'<label class="ctl">Sueldo bruto al mes<input id="cIng" type="number" step="1000" placeholder="Ej. 45000" value="'+(S.ing||'')+'"></label>':'')+
     (S.reg==='151'?'<label class="chk"><input id="cReinv" type="checkbox"'+(S.reinv?' checked':'')+'>Reinvertir la devolución</label>':'')+
-    '</div></details>'+isrBox()+'<button class="go" id="toDec" style="margin-top:12px">Siguiente: tu decisión →</button>';
+    '</div></details>'+isrBox()+'<div class="foot"><button class="go" id="toDec">Siguiente: tu decisión →</button></div>';
   return h;
 }
 
@@ -252,11 +252,11 @@ function decSide(){
 // ---------- dudas (biblioteca) ----------
 const DUDAS=['¿Qué pasa si necesito el dinero o dejo de pagar?','¿Es seguro? ¿Quién respalda?','¿Cómo funciona un PPR?','¿Cómo funciona el Art. 151?','¿Cómo funciona el Art. 93?','¿Y la volatilidad?','¿Cómo se abre?'];
 function dudaHTML(){
-  if(S.dq!=null)return '<div class="kicker">Tu duda</div><h2>'+DUDAS[S.dq]+'</h2><div id="responseBody"></div><div class="grow"></div><button class="link" data-dq="-1" id="dqb">← Otras dudas</button><button class="go" id="back">Volver a donde íbamos</button>';
+  if(S.dq!=null)return '<div class="kicker">Tu duda</div><h2>'+DUDAS[S.dq]+'</h2><div id="responseBody"></div><div class="grow"></div><button class="link" data-dq="-1" id="dqb">← Otras dudas</button><div class="foot"><button class="go" id="back">Volver a donde íbamos</button></div>';
   const condition=String(displayAnswer('condicion')||'').toLowerCase();
   const preferred=/flexibilidad|acceso/.test(condition)?0:/seguridad|respaldo/.test(condition)?1:/fiscal/.test(condition)?(S.reg==='93'?4:S.reg==='151'?3:-1):/rendimiento|riesgo/.test(condition)?5:-1;
   const ordered=DUDAS.map((d,i)=>({d,i})).filter(({i})=>i!==3&&i!==4||i===3&&S.reg==='151'||i===4&&S.reg==='93').sort((a,b)=>Number(b.i===preferred)-Number(a.i===preferred));
-  return '<div class="kicker">¿Tienes una duda?</div><h2>Resolvámosla <em>aquí mismo</em>.</h2><div class="opts">'+ordered.map(({d,i})=>'<button class="opt" data-dq="'+i+'">'+d+'</button>').join('')+'</div><div class="grow"></div><button class="go" id="back">Volver a donde íbamos</button>';
+  return '<div class="kicker">¿Tienes una duda?</div><h2>Resolvámosla <em>aquí mismo</em>.</h2><div class="opts">'+ordered.map(({d,i})=>'<button class="opt" data-dq="'+i+'">'+d+'</button>').join('')+'</div><div class="grow"></div><div class="foot"><button class="go" id="back">Volver a donde íbamos</button></div>';
 }
 
 // ---------- lienzo derecho ----------
@@ -323,7 +323,7 @@ function drawChart(){
       if(age<60){const x60=X((60-age)*12);g+='<line x1="'+x60+'" x2="'+x60+'" y1="'+(base-46)+'" y2="'+base+'" style="stroke:#6d8aa3;stroke-dasharray:3 5"/><text x="'+x60+'" y="'+(base-54)+'" text-anchor="middle" style="fill:#8fa8bd;font-size:13px">60 años</text>'}
       g+='<line x1="'+X(TOTAL)+'" x2="'+X(TOTAL)+'" y1="'+(base-46)+'" y2="'+base+'" style="stroke:#d9b875;stroke-dasharray:3 5;opacity:.7"/>';
       g+='<circle cx="'+X(0)+'" cy="'+base+'" r="8" fill="#d9b875" stroke="#fff" stroke-width="3"/><circle cx="'+X(TOTAL)+'" cy="'+base+'" r="8" fill="#0d2136" stroke="#d9b875" stroke-width="3"/>'}
-    g+='</g><text x="'+((PL+W-PR)/2)+'" y="'+(PT+(base-PT)/2)+'" text-anchor="middle" style="font-size:'+(W<520?16:22)+'px;font-weight:700;fill:#8fa8bd">'+(age?'Aquí vamos a dibujar tu retiro':'Empecemos por tu edad')+'</text>';
+    g+='</g><text x="'+((PL+W-PR)/2)+'" y="'+(PT+(base-PT)*(W<520?.15:.5))+'" text-anchor="middle" style="font-size:'+(W<520?16:22)+'px;font-weight:700;fill:#8fa8bd">'+(age?'Aquí vamos a dibujar tu retiro':'Empecemos por tu edad')+'</text>';
     sv.innerHTML=g;return}
   const St=S.act===2&&!S.duda?stepsFor():[],cur=S.step?St[S.step-1]:null;
   // Lienzo educativo: geometría sin escala financiera.
@@ -448,15 +448,15 @@ function drawChart(){
   }
   const dot=(m,c)=>'<circle cx="'+X(m)+'" cy="'+Y(pts[m])+'" r="7" fill="'+(c||'#d9b875')+'" stroke="#fff" stroke-width="3"/>';
   if(!cur||cur.end)g+=dot(TOTAL)+callout(X(TOTAL),Y(pts[TOTAL])-16,money(calcMensual(D.fondo65))+' al mes',sigue()?'si te retiras a los 65':'ingreso estimado desde los 65','left');
-  if(cur&&cur.end){g+=callout(X(END<TOTAL?END:TOTAL)-34,Y(pts[TOTAL])+26,'Capital: '+mill(D.fondo65),'acumulado a los 65 · pesos de '+(START.getFullYear()+65-age),'left','#6b4d12');if(END<TOTAL)g+=dot(END)}
-  if(cur&&cur.range[1]===6&&(base-PT)>=260){const cxm=(PL+W-PR)/2,m=W<520,y0=PT+(base-PT)*(m?.2:.26);g+='<text x="'+cxm+'" y="'+y0+'" text-anchor="middle" style="font-size:'+(m?11:13)+'px;font-weight:800;letter-spacing:.2em;fill:#d9b875">TU PRIMER PASO</text><text x="'+cxm+'" y="'+(y0+(m?34:46))+'" text-anchor="middle" style="font-size:'+(m?22:36)+'px;font-weight:800;fill:#f3f6f9">Todo plan sólido empieza</text><text x="'+cxm+'" y="'+(y0+(m?62:90))+'" text-anchor="middle" style="font-size:'+(m?22:36)+'px;font-weight:800;fill:#f1d59c">con una decisión sencilla.</text><text x="'+cxm+'" y="'+(y0+(m?92:130))+'" text-anchor="middle" style="font-size:'+(m?13:18)+'px;font-weight:500;fill:#a9c0d3">Hoy eliges cuánto aportar. Lo demás lo vamos descubriendo juntos.</text>'}
+  if(cur&&cur.end){g+=callout(X(END<TOTAL?END:TOTAL)-34,Math.max(Y(pts[TOTAL])+26,Math.max(4,Y(pts[TOTAL])-66)+108),'Capital: '+mill(D.fondo65),'acumulado a los 65 · pesos de '+(START.getFullYear()+65-age),'left','#6b4d12');if(END<TOTAL)g+=dot(END)}
+  if(cur&&cur.range[1]===6&&(base-PT)>=260){const cxm=(PL+W-PR)/2,m=W<760,y0=PT+(base-PT)*(m?.2:.26);g+='<text x="'+cxm+'" y="'+y0+'" text-anchor="middle" style="font-size:'+(m?11:13)+'px;font-weight:800;letter-spacing:.2em;fill:#d9b875">TU PRIMER PASO</text><text x="'+cxm+'" y="'+(y0+(m?34:46))+'" text-anchor="middle" style="font-size:'+(m?22:36)+'px;font-weight:800;fill:#f3f6f9">Todo plan sólido empieza</text><text x="'+cxm+'" y="'+(y0+(m?62:90))+'" text-anchor="middle" style="font-size:'+(m?22:36)+'px;font-weight:800;fill:#f1d59c">con una decisión sencilla.</text><text x="'+cxm+'" y="'+(y0+(m?92:130))+'" text-anchor="middle" style="font-size:'+(m?13:18)+'px;font-weight:500;fill:#a9c0d3">Hoy eliges cuánto aportar. Lo demás lo vamos descubriendo juntos.</text>'}
   if(cur&&cur.range[1]===6)g+=dot(0)+callout(X(0)+14,Y(0)-18,'Hoy: '+money(S.pmt)+' al mes',dateAt(0),'right');
   if(cur&&cur.range[1]===18)g+=dot(18)+callout(X(18)+14,Y(pts[18])-20,'Mes 18: tu base está lista',dateAt(18)+' · se abren tus opciones','right');
   if(cur&&cur.chips)g+=dot(18)+dot(END)+callout(X(END)-14,Y(pts[END])-18,sigue()?'A los 65 sigues aportando':'Terminas de aportar',dateAt(END)+' · llevas '+mill(D.fondoPlan),'left');
   if(cur&&cur.bono){const B=bonoInfo();if(B){const cm=Math.min(B.creditMonth,TOTAL);
     g+='<rect x="'+X(0)+'" y="'+PT+'" width="'+(X(12)-X(0))+'" height="'+(base-PT)+'" fill="#0f8a5f" opacity=".14"/>';
     g+='<line x1="'+X(12)+'" x2="'+X(cm)+'" y1="'+(base-14)+'" y2="'+(base-14)+'" stroke="#0f8a5f" stroke-width="2.5" stroke-dasharray="3 6" stroke-linecap="round"/>';
-    g+=dot(cm,'#0f8a5f')+callout(X(12)+8,Y(pts[12])-22,'Se forma el primer año',money(B.inicial)+' · '+Math.round(B.pct*100)+'% de '+money(B.annual),'right','#0f8a5f')+callout(X(cm)-14,Y(pts[cm])-18,'Bono: +'+money(B.acreditado),'se acredita en '+dateAt(B.creditMonth)+' · si cumples las condiciones','left','#0f8a5f')}}
+    g+=dot(cm,'#0f8a5f')+callout(X(12)+8,Y(pts[12])-22,'Se forma el primer año',money(B.inicial)+' · '+Math.round(B.pct*100)+'% de '+money(B.annual),'right','#0f8a5f')+callout(X(cm)-14,Y(pts[cm])-18,'Bono: +'+money(B.acreditado),(W<520?'':'se acredita en '+dateAt(B.creditMonth)+' · ')+'si cumples las condiciones','left','#0f8a5f')}}
   if(cur&&cur.refund){for(let y=1;y<=S.years;y++){const m=y*12-6;g+='<circle cx="'+X(m)+'" cy="'+Y(pts[m])+'" r="5.5" fill="#0f8a5f" stroke="#fff" stroke-width="2"/>'}
     g+=callout(X(30)+8,Y(pts[30])-22,'+'+money(D.dev1)+' de vuelta','el primer año · cada punto es un año','right','#0f8a5f')}
   if(cur&&cur.at60){const M60=(60-age)*12;g+='<line x1="'+X(M60)+'" x2="'+X(M60)+'" y1="'+Y(pts[M60])+'" y2="'+base+'" stroke="#d9b875" stroke-dasharray="4 4"/>'+dot(M60)+callout(X(M60)-14,Y(pts[M60])-18,money(calcMensual(D.fondo60))+' al mes','desde los 60 · Art. 93','left')}
