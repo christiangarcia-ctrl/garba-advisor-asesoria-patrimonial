@@ -40,9 +40,9 @@ const Q=[
  {k:'porque',label:'Por qué ahora',t:'¿Por qué es importante <em>empezar ahora</em>?',opts:[['No depender de mis hijos'],['Aprovechar el tiempo'],['Hoy tengo capacidad'],['Dejar de improvisar']]},
  {k:'condicion',label:'No puede faltar',t:'¿Qué tiene que respetar tu plan para que <em>sí te funcione</em>?',opts:[['Flexibilidad y acceso'],['Seguridad y respaldo'],['Beneficio fiscal'],['Rendimiento y riesgo']]},
  {k:'freno',label:'Te había frenado',t:'¿Qué te había <em>frenado</em> hasta hoy?',opts:[['Temor a comprometerme'],['Prioricé otros gastos'],['No encontraba una propuesta adecuada'],['Estuve a punto de contratar uno']]},
- {k:'metaHoy',label:'Te gustaría recibir',t:'¿Cuánto te gustaría <em>recibir al mes</em> en tu retiro?',num:true,unit:'al mes, en pesos de hoy',ph:'30000',money:true},
- {k:'pmt',label:'Puedes apartar',t:'¿Cuánto puedes <em>apartar cada mes</em> sin apretarte?',num:true,unit:'al mes',ph:'3000',money:true,fine:'Sin forzar tu presupuesto: primero un escenario que sí puedas sostener.'},
- {k:'ing',label:'Ganas al mes',t:'¿Cuánto <em>ganas al mes</em> antes de impuestos, aproximadamente?',num:true,unit:'al mes',ph:'45000',money:true,optional:true,fine:'Con esto calculamos cuánto te devuelven de impuestos si eliges el Art. 151. Un aproximado basta.'},
+ {k:'metaHoy',label:'Te gustaría recibir',t:'¿Cuánto te gustaría <em>recibir al mes</em> en tu retiro?',num:true,unit:'al mes, en pesos de hoy',ph:'',money:true},
+ {k:'pmt',label:'Puedes apartar',t:'¿Cuánto puedes <em>apartar cada mes</em> sin apretarte?',num:true,unit:'al mes',ph:'',money:true,fine:'Sin forzar tu presupuesto: primero un escenario que sí puedas sostener.'},
+ {k:'ing',label:'Ganas al mes',t:'¿Cuánto <em>ganas al mes</em> antes de impuestos, aproximadamente?',num:true,unit:'al mes',ph:'',money:true,optional:true,fine:'Con esto calculamos cuánto te devuelven de impuestos si eliges el Art. 151. Un aproximado basta.'},
 ];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtAns=(q,v)=>v==null||v===''?'':q.k==='edad'?v+' años':q.money?money(v):esc(v);
