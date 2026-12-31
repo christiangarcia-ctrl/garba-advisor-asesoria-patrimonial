@@ -52,7 +52,7 @@ function stepsFor(){
     fine:'Sujeto a las condiciones del plan: esquema de aportaciones cumplido y saldo promedio de al menos 50% de lo comprometido. Estimación, no garantizada.'});
   s.push({k:'Sube y baja',sm:'Toda la inversión',range:[0,TOTAL],wave:true,
     t:'Tu dinero está invertido: <em>sube y baja</em>.',p:'Cuando baja, tu misma aportación compra más. Lo que cuenta es el camino completo, no un mes.'});
-  if(reg==='151') s.push({k:'Te devuelven',sm:'Cada año, al declarar',range:[0,END],refund:true,
+  if(reg==='151'&&ING>0) s.push({k:'Te devuelven',sm:'Cada año, al declarar',range:[0,END],refund:true,
     t:'Cada año te <em class="g">devuelven impuestos</em>.',
     p:REINV?'Unos <b>'+money(d.dev1)+'</b> el primer año. Como los vuelves a meter al plan, <b>'+mill(d.impacto65)+'</b> de lo que juntas a los 65 vienen de ahí.'
             :'Unos <b>'+money(d.dev1)+'</b> el primer año, para ti. Si los metes al plan, tu retiro crece todavía más.',

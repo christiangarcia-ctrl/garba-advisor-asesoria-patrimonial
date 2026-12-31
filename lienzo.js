@@ -58,6 +58,7 @@ function recalc(){
  if(busy)return;busy=true;
  try{
  if(S.edad&&S.pmt){
+  if((S.reg!=='151'||!(S.ing>0))&&S.reinv)S.reinv=false;
   emit('edad',S.edad);const y=Number(S.years);if(!(Number.isInteger(y)&&y>=10&&y<=25))emit('years',25);
   emit('pmt',S.pmt);if(S.metaHoy)emit('metaHoy',S.metaHoy);
   window.calcAccum();window.updateSuggestion?.();
@@ -140,19 +141,28 @@ function wireSide(){
     $('qok').onclick=ok;qn.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')ok()}}
   // acto 2
   sd.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{const i=+b.dataset.chip;S.chip=S.chip===i?null:i;render()});
-  const bind=(id,k,num)=>{const e=$(id);if(!e)return;e.onkeydown=ev=>ev.stopPropagation();e.onchange=()=>{S[k]=num?+e.value:e.value;recalc()}};
+  const bind=(id,k,num)=>{const e=$(id);if(!e)return;e.onkeydown=ev=>ev.stopPropagation();e.onchange=()=>{S[k]=num?(k==='ing'&&!(+e.value>0)?'':+e.value):e.value;recalc()}};
   bind('cPmt','pmt',1);
   const plazo=(v,custom)=>{original('years').dataset.custom=custom?'1':'';S.years=v;recalc()};
   if($('cYrs')){$('cYrs').onkeydown=e=>e.stopPropagation();$('cYrs').onchange=e=>{if(e.target.value==='otro'){S.otro=true;adjOpen=true;render();$('cYrsOtro').select()}else{S.otro=false;plazo(+e.target.value,false)}}}
   if($('cYrsOtro')){const o=$('cYrsOtro');o.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')o.blur()};o.onchange=()=>{const v=Math.round(+o.value);if(!(v>=10&&v<=25)){o.setCustomValidity('El plan va de 10 a 25 años.');o.reportValidity();return}plazo(v,true)};o.oninput=()=>o.setCustomValidity('')}bind('cReg','reg');bind('iIng','ing',1);bind('cIng','ing',1);bind('cMeta','metaHoy',1);
   if($('cReinv'))$('cReinv').onchange=e=>{S.reinv=e.target.checked;recalc()};
   if($('cSigue'))$('cSigue').onchange=e=>{S.sigue=e.target.checked;render()};
+  if($('verMeta'))$('verMeta').onclick=mostrarMeta;
   if($('toDec'))$('toDec').onclick=()=>goAct(3);
   if($('adj')){const sm=$('adj').querySelector('summary');sm.onclick=()=>{adjOpen=!$('adj').open;if(adjOpen&&$('isr')){isrOpen=false;$('isr').open=false}}}
   if($('isr')){const sm=$('isr').querySelector('summary');sm.onclick=()=>{isrOpen=!$('isr').open;if(isrOpen&&$('adj')){adjOpen=false;$('adj').open=false}}}
   bind('cBruto','ing',1);
   // acto 3
-  sd.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{S.dec=S.dec===b.dataset.dec?null:b.dataset.dec;if(S.dec)document.querySelector('[data-postcalc="decision"][data-value="'+({hoy:'today',agendar:'schedule',pensar:'think'}[S.dec])+'"]')?.click();render()});
+  sd.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{if(b.dataset.dec==='ajustar'){
+    document.querySelector('[data-postcalc="decision"][data-value="adjust"]')?.click();
+    S.dec=null;adjOpen=true;isrOpen=false;
+    goAct(2);
+    goStep(stepsFor().findIndex(s=>s.end)+1);
+    $('cPmt')?.focus();
+    return;
+  }
+  S.dec=S.dec===b.dataset.dec?null:b.dataset.dec;if(S.dec)document.querySelector('[data-postcalc="decision"][data-value="'+({hoy:'today',agendar:'schedule',pensar:'think'}[S.dec])+'"]')?.click();render()});
   if($('back'))$('back').onclick=()=>{S.duda=false;render()};
   sd.querySelectorAll('[data-dq]').forEach(b=>b.onclick=()=>{S.dq=+b.dataset.dq<0?null:+b.dataset.dq;render()});
 }
@@ -192,7 +202,12 @@ function stepsFor(){
    {k:'Tú decides',sm:'Desde el mes 19',range:[18,END],chips:true,t:'A partir de tu aportación 19, <em>tú decides</em>.',p:'Tu vida puede cambiar y tu plan tiene opciones para adaptarse.'},
   ];
   s.push({k:'Volatilidad y disciplina',sm:'Toda la inversión',range:[0,TOTAL],wave:true,t:'La volatilidad es parte del camino. <em>La disciplina es parte de la estrategia.</em>',p:'Cuando baja el precio de una participación, tu misma aportación puede comprar más participaciones. Las inversiones pueden perder valor; no hay rendimiento garantizado.'});
-  if(S.reg==='151')s.push({k:'Te devuelven',sm:'Cada año, al declarar',range:[0,END],refund:true,t:'Tu ahorro puede ayudarte a <em class="g">recuperar impuestos</em>.',
+  if(S.reg==='151'&&!(S.ing>0)){
+    s.push({k:'Beneficio fiscal',sm:'Opcional',range:[0,END],pendingTax:true,ing:true,
+      t:'¿Quieres estimar tu <em>beneficio fiscal</em>?',
+      p:'Puedes continuar sin compartir tu sueldo. La proyección actual excluye cualquier devolución.',
+      fine:'Para ver una estimación, captura tu ingreso mensual bruto.'});
+  }else if(S.reg==='151')s.push({k:'Te devuelven',sm:'Cada año, al declarar',range:[0,END],refund:true,t:'Tu ahorro puede ayudarte a <em class="g">recuperar impuestos</em>.',
     p:S.reinv?'Unos <b>'+money(D.dev1)+'</b> el primer año. Como los vuelves a meter al plan, <b>'+mill(D.impacto65)+'</b> de lo que juntas a los 65 vienen de ahí.':'Unos <b>'+money(D.dev1)+'</b> el primer año, para ti. Si los metes al plan, tu retiro crece todavía más.',
     ing:true,fine:'Deducción sujeta a límites y requisitos fiscales; depende de tu situación como contribuyente.'});
   else if(S.reg==='93')s.push({k:'Desde los 60',sm:dateAt(M60)+' · 60 años',range:[M60-4,M60+4],at60:true,t:'Desde los 60 ya puedes <em>empezar a recibir</em>.',
@@ -219,6 +234,31 @@ function isrBox(){
       '<div class="isr-res dev"><span>Devolución con Art. 151 (aprox.)</span><b>'+money(r.dev)+' al año</b><small>Aportando '+money(S.pmt)+' al mes, primer año</small></div>':'')+
     '<p class="fine full">Estimación para sueldo asalariado: no considera aguinaldo, ingresos exentos, subsidio al empleo ni IMSS. El dato exacto está en tu recibo de nómina.</p></div></details>';
 }
+function mostrarMeta(){
+  const edad=sigue()?S.edad+Number(S.years):65;
+  const tasa=Number(original('inflation').value);
+  const futuro=calcMensual(sigue()?D.fondoFin:D.fondo65);
+  const hoy=futuro/Math.pow(1+tasa/100,edad-S.edad);
+  const meta=Number(S.metaHoy);
+  const dialog=document.createElement('dialog');
+  dialog.className='gaMetaHoy';
+  dialog.setAttribute('aria-labelledby','gaMetaTitle');
+  const fila=(nombre,v)=>'<div><span>'+nombre+'</span><b>'+money(v)+'</b></div>';
+  dialog.innerHTML='<form method="dialog"><small>RETIRO A LOS '+edad+' AÑOS · PESOS DE HOY</small>'+
+    '<h2 id="gaMetaTitle">¿Cuánto de tu retiro estás construyendo?</h2>'+
+    '<p>Ingreso mensual estimado al comenzar tu retiro</p>'+
+    (meta>0?fila('Tu objetivo mensual',meta):'')+
+    fila('Ingreso estimado del plan',hoy)+
+    (meta>0?(meta>hoy?fila('Por complementar con otras fuentes',meta-hoy):
+      '<p>El escenario cubre tu meta inicial estimada.</p>'):
+      '<p>Puedes agregar tu meta en Ajustar escenario.</p>')+
+    '<p>Los '+money(futuro)+' al mes proyectados equivalen a '+money(hoy)+' de hoy, con una inflación anual supuesta de '+tasa+'% durante '+(edad-S.edad)+' años.</p>'+
+    '<p>Estimación sin garantía. No incluye bono, AFORE, pensión ni otros ingresos.</p>'+
+    '<button>Volver a tu retiro</button></form>';
+  dialog.onclose=()=>dialog.remove();
+  dialog.onkeydown=e=>e.stopPropagation();
+  root.append(dialog);dialog.showModal();
+}
 function numSide(){
   const St=stepsFor(),cur=S.step?St[S.step-1]:null;let h;
   if(!cur)h='<div class="kicker">Tu número</div><h2>Así se construye <em>tu retiro</em>, paso a paso.</h2><p class="lead">Toca el primer paso abajo o usa las flechas.</p>';
@@ -226,7 +266,8 @@ function numSide(){
     if(cur.chips&&S.chip!=null){p='Tu vida puede cambiar y tu plan tiene opciones para adaptarse. El detalle de cada una está en el lienzo.'}
     h='<div class="kicker">Paso '+S.step+' de '+St.length+'</div><h2>'+cur.t+'</h2><p class="lead">'+p+'</p>'+
       (cur.chips?'<div class="chips">'+CHIPS.map((c,i)=>'<button class="chip'+(S.chip===i?' on':'')+'" data-chip="'+i+'">'+c[0]+' '+c[1]+'</button>').join('')+'</div>':'')+
-      (cur.ing?'<label class="ingl">Con un ingreso de $<input id="iIng" type="number" step="1000" value="'+S.ing+'"> al mes</label>':'')+
+      (cur.ing?'<label class="ingl">Con un ingreso de $<input id="iIng" type="number" step="1000" value="'+(S.ing||'')+'"> al mes</label>':'')+
+      (cur.end?'<button type="button" class="chip" id="verMeta">¿Cuánto de tu retiro estás construyendo?</button>':'')+
       (cur.fine?'<p class="fine">'+cur.fine+'</p>':'');}
   const bad=S.pmt<minPmt(S.years);
   const regTxt={'151':'Art. 151','93':'Art. 93','ninguno':'Sin beneficio fiscal'}[S.reg]||'Falta elegir régimen';
@@ -238,14 +279,14 @@ function numSide(){
     '<label class="ctl">Meta al mes (hoy)<input id="cMeta" type="number" step="1000" value="'+(S.metaHoy||'')+'"></label>'+
     (S.reg==='151'&&S.edad+Number(S.years)>65?'<label class="chk"><input id="cSigue" type="checkbox"'+(S.sigue?' checked':'')+'>Sigue aportando después de los 65</label>':'')+
     (S.reg==='151'?'<label class="ctl">Sueldo bruto al mes<input id="cIng" type="number" step="1000" placeholder="Ej. 45000" value="'+(S.ing||'')+'"></label>':'')+
-    (S.reg==='151'?'<label class="chk"><input id="cReinv" type="checkbox"'+(S.reinv?' checked':'')+'>Reinvertir la devolución</label>':'')+
+    (S.reg==='151'&&S.ing>0?'<label class="chk"><input id="cReinv" type="checkbox"'+(S.reinv?' checked':'')+'>Reinvertir la devolución</label>':'')+
     '</div></details>'+isrBox()+'<div class="foot"><button class="go" id="toDec">Siguiente: tu decisión →</button></div>';
   return h;
 }
 
 // ---------- acto 3: tu decisión ----------
 function decSide(){
- const O=[['hoy','Iniciar hoy','Abrimos tu plan juntos, ahora.'],['agendar','Agendar la apertura','Elegimos el día para abrirlo.'],['pensar','Necesito pensarlo','Acordamos cuándo te busco.']];
+ const O=[['hoy','Iniciar hoy','Abrimos tu plan juntos, ahora.'],['agendar','Agendar la apertura','Elegimos el día para abrirlo.'],['ajustar','Quiero ajustar mi propuesta','Revisamos el monto o el plazo.'],['pensar','Necesito pensarlo','Acordamos cuándo te busco.']];
  return '<div class="kicker">Tu decisión</div><h2>¿Cómo quieres <em>seguir</em>?</h2>'+(S.meta?'<p class="lead">Querías: '+esc(displayAnswer('meta'))+'.</p>':'')+(S.condicion?'<p class="fine">Para ti es importante: '+esc(displayAnswer('condicion'))+'. ¿La propuesta lo respeta?</p>':'')+'<p class="lead">Con '+money(S.pmt)+' al mes, a los '+(sigue()?S.edad+Number(S.years):65)+' recibirías '+(D?money(calcMensual(sigue()?D.fondoFin:D.fondo65)):'—')+' al mes.</p><div class="dec">'+O.filter(o=>!S.dec||S.dec===o[0]).map(o=>'<button class="opt'+(S.dec===o[0]?' on':'')+'" data-dec="'+o[0]+'">'+o[1]+'<small>'+o[2]+'</small></button>').join('')+'</div><div id="decisionFields"></div>'+(S.dec?'<button class="link" data-dec="'+S.dec+'">← Ver las otras opciones</button>':'');
 }
 
@@ -378,6 +419,11 @@ function drawChart(){
     g+=label(330,274,'Estimación · no garantizada',13,'#a9c0d3');
     $('legend').textContent='Capital acumulado estimado, en pesos de cada año.';
     sv.innerHTML=g+'</g>';return;
+  }
+  if(cur?.pendingTax){
+    sv.innerHTML='<svg width="100%" height="100%" viewBox="0 0 620 260"><g text-anchor="middle" x="310" fill="#f2f7fc"><text x="310" y="78" font-size="17">Artículo 151 · Escenario base</text><text x="310" y="129" font-size="28" font-weight="700" fill="#ffda86">Solo tus aportaciones y su crecimiento</text><text x="310" y="174" font-size="18">Sin devolución fiscal incluida</text></g></svg>';
+    $('legend').textContent='El ingreso es opcional.';
+    return;
   }
   if(cur&&cur.refund){
     const scale=Math.min(W/660,H/300),tx=(W-660*scale)/2,ty=(H-300*scale)/2;

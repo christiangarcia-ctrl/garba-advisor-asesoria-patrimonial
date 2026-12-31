@@ -1502,8 +1502,8 @@ td{padding:8px;border-bottom:1px solid #edf2f7;color:#334155;font-weight:600;}
 <label>Ingreso mensual aproximado del prospecto</label>
 <input id="gaIngresoMensual" type="number" min="0" step="500" placeholder="Ej. 100000"/>
 <div class="fhint" id="gaIsrPctHint" style="margin-top:6px;font-size:11.5px;color:#475569">Con esto calculamos su tasa marginal real de ISR (Art. 152) — si no la sabe con exactitud, un rango aproximado es suficiente. Sin dato, se usa 20% por defecto.</div>
-<input id="gaIsrPct" type="hidden" value="20"/>
-<label class="check-label" style="margin-top:10px;display:flex;gap:8px;align-items:center;"><input checked="" id="gaReinvertISR" type="checkbox"/><span>Reinvertir esa devolución al fondo (esto cambia la proyección)</span></label>
+<input id="gaIsrPct" type="hidden" value="0"/>
+<label class="check-label" style="margin-top:10px;display:flex;gap:8px;align-items:center;"><input id="gaReinvertISR" type="checkbox"/><span>Reinvertir esa devolución al fondo (esto cambia la proyección)</span></label>
 </div>
 </div>
 <div class="ga-goal-insight" id="gaGoalInsight">
@@ -1856,12 +1856,12 @@ td{padding:8px;border-bottom:1px solid #edf2f7;color:#334155;font-weight:600;}
 </div>
 <div class="fg"><label class="fl">Ingreso mensual aproximado</label>
 <input class="fi" disabled="" id="ingresoMensualCliente" type="number" min="0" step="500" placeholder="Ej. 100000"/>
-<div class="fhint" id="isrPctHint" style="margin-top:6px">Tasa marginal ISR real (Art. 152): sin dato, 20% por defecto</div>
-<input type="hidden" id="isrPct" value="20"/>
+<div class="fhint" id="isrPctHint" style="margin-top:6px">Ingresa tu sueldo para estimar el beneficio fiscal.</div>
+<input type="hidden" id="isrPct" value="0"/>
 </div>
 </div>
 <div class="hidden" id="reinvBox" style="margin-top:10px">
-<label class="check-label"><input checked="" id="reinvertISR" type="checkbox"/><span>Reinvertir devolución fiscal estimada al fondo</span></label>
+<label class="check-label"><input id="reinvertISR" type="checkbox"/><span>Reinvertir devolución fiscal estimada al fondo</span></label>
 <div class="fhint" style="margin-top:6px">Si está activo, la devolución de ISR estimada se suma al fondo en cada año de aportación.</div>
 </div>
 <div class="adv-head" id="advancedToggle"><span>Parámetros avanzados</span><span>▼</span></div>
@@ -2367,14 +2367,19 @@ function actualizarTasaISRDesdeIngreso(ingresoInputId,hiddenPctId,hintElId){
   const inp=$(ingresoInputId),hidden=$(hiddenPctId),hint=$(hintElId);
   if(!inp||!hidden) return;
   const ingresoMensual=parseFloat(inp.value)||0;
+  const check=$(ingresoInputId==='gaIngresoMensual'?'gaReinvertISR':'reinvertISR');
+  if(check){
+    check.disabled=!(ingresoMensual>0);
+    if(check.disabled)check.checked=false;
+  }
   if(ingresoMensual<=0){
-    hidden.value='20';
-    if(hint) hint.textContent='Sin ingreso capturado: se usa 20% por defecto. Captúralo (aunque sea aproximado) para una tasa exacta.';
+    hidden.value='0';
+    if(hint) hint.textContent='Sin ingreso capturado. El cálculo excluye la devolución.';
     return;
   }
   const tasa=tasaMarginal(ingresoMensual*12);
   hidden.value=String(Math.round(tasa*10000)/100);
-  if(hint) hint.textContent=`Tasa marginal real de ISR: ${(tasa*100).toFixed(2)}%`;
+  if(hint) hint.textContent=`Tasa marginal estimada de ISR: ${(tasa*100).toFixed(2)}%`;
 }
 if($('gaIngresoMensual')) $('gaIngresoMensual').addEventListener('input',()=>actualizarTasaISRDesdeIngreso('gaIngresoMensual','gaIsrPct','gaIsrPctHint'));
 if($('ingresoMensualCliente')) $('ingresoMensualCliente').addEventListener('input',()=>actualizarTasaISRDesdeIngreso('ingresoMensualCliente','isrPct','isrPctHint'));
@@ -2493,10 +2498,17 @@ function calcAccum(){
   const freq=FIXED_FREQ;
   const infl=parseFloat($('inflation').value)/100;
   const regimen=$('regimenFiscal').value;
-  const isrPct=parseFloat($('isrPct').value)/100;
-  const reinv=$('reinvertISR')?$('reinvertISR').checked:true;
-  const ingresoMensualCliente=parseFloat($('ingresoMensualCliente')?.value)||0;
-  const topeDeducible=ingresoMensualCliente>0?topeDeducible151(ingresoMensualCliente*12):Infinity;
+  const ingresoMensualCliente=Number($('ingresoMensualCliente')?.value);
+  const estimaISR=regimen==='151' && Number.isFinite(ingresoMensualCliente) && ingresoMensualCliente>0;
+  actualizarTasaISRDesdeIngreso('ingresoMensualCliente','isrPct','isrPctHint');
+  const isrPct=estimaISR?Number($('isrPct').value)/100:0;
+  const controlISR=$('reinvertISR');
+  if(controlISR){
+    controlISR.disabled=!estimaISR;
+    if(!estimaISR) controlISR.checked=false;
+  }
+  const reinv=estimaISR && !!controlISR?.checked;
+  const topeDeducible=estimaISR?topeDeducible151(ingresoMensualCliente*12):0;
   const yrsTo65=Math.max(0,65-edad);
   const yrsAport=Math.min(years,yrsTo65);
   const yrsExtra=Math.max(0,yrsTo65-yrsAport);
@@ -2562,14 +2574,14 @@ function calcAccum(){
   const mostrarISR=es151&&reinv&&benefFiscal>0&&impactoISR65>0;
   const isrCard=$('isrInsightCard');
   if(isrCard) isrCard.style.display=mostrarISR?'block':'none';
+  if($('taxFirstAmount')) $('taxFirstAmount').textContent=estimaISR?money(reportState.devolucionFiscalPrimerAnoVista):'';
   if(mostrarISR){
-    if($('taxFirstAmount')) $('taxFirstAmount').textContent=money(devolucionFiscalPrimerAno);
     if($('isrImpacto65')) $('isrImpacto65').textContent=money(impactoISR65);
     if($('isrCrecimiento')) $('isrCrecimiento').textContent=money(rendimientoISRReinvertido);
   }
   const topeRow=$('topeDeducibleRow');
   if(topeRow){
-    const excede=es151&&isFinite(topeDeducible)&&aportacionAnualPrimerAno>topeDeducible;
+    const excede=estimaISR&&isFinite(topeDeducible)&&aportacionAnualPrimerAno>topeDeducible;
     topeRow.style.display=excede?'flex':'none';
     if(excede&&$('topeDeducibleMsg')) $('topeDeducibleMsg').textContent=`Tope anual: ${money(topeDeducible)} — el excedente aportado no es deducible`;
   }
@@ -3624,8 +3636,8 @@ function updateDiagnosisRecommendation(){
      if($('reinvertISR'))$('reinvertISR').checked=false;
    } else if(fiscal==='151'){
      if($('ingresoMensualCliente'))$('ingresoMensualCliente').value=$('gaIngresoMensual')?.value||'';
-     if($('isrPct'))$('isrPct').value=$('gaIsrPct')?.value||'20';
-     if($('reinvertISR'))$('reinvertISR').checked=$('gaReinvertISR')?$('gaReinvertISR').checked:true;
+     if($('isrPct'))$('isrPct').value=$('gaIsrPct')?.value||'0';
+     if($('reinvertISR'))$('reinvertISR').checked=$('gaReinvertISR')?$('gaReinvertISR').checked:false;
    }
    userEditedPMT=true;
    $('gaProcessing').classList.add('show');
