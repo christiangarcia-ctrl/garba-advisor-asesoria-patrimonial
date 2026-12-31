@@ -16,7 +16,7 @@ const minPmt=y=>y<=14?3000:2000;
 // Responses always live in the original inputs. Only navigation belongs to this layer.
 const fields={nombre:'gaName',edad:'gaAge',meta:'gaWhy',porque:'gaMeaning',condicion:'gaConcern',freno:'gaBarrier',metaHoy:'gaGoal',pmt:'gaPmt',years:'years',reg:'gaTax',ing:'gaIngresoMensual',reinv:'gaReinvertISR'};
 const numeric=new Set(['edad','metaHoy','pmt','years','ing']);
-const nav={pdp:false,act:1,q:'hola',step:0,chip:null,dec:null,duda:false,drawnOnce:false};
+const nav={pdp:false,act:1,q:'hola',step:0,chip:null,dec:null,drawnOnce:false};
 function original(id){return document.getElementById(id)}
 function emit(id,v){const e=original(id);if(!e)return;if(id==='gaTax'&&v==='ninguno'&&![...e.options].some(o=>o.value===v)){e.add(new Option('Sin beneficio fiscal',v))}if(e.type==='checkbox')e.checked=!!v;else e.value=v??'';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}
 function optionNodes(k){if(k==='dolor')return [...document.querySelectorAll('#gaPriorityOptions [data-value]')];return [...document.querySelectorAll('.ga-preset-row[data-target="'+fields[k]+'"] [data-fill]')]}
@@ -82,14 +82,13 @@ function renderTop(){
   const A=[['Tu porqué'],['Tu número'],['Tu decisión']];
   $('acts').innerHTML=A.map((a,i)=>'<button class="act'+(S.act===i+1?' on':S.act>i+1?' done':'')+'" data-a="'+(i+1)+'"><i>'+(S.act>i+1?'✓':i+1)+'</i>'+a[0]+'</button>').join('');
   $('acts').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>goAct(+b.dataset.a));
-  $('duda').classList.toggle('on',S.duda);
   $('limpiar').onclick=limpiar;
-  $('respaldo').onclick=()=>{let panel=$('respaldoPanel');if(!panel){panel=document.createElement('dialog');panel.id='respaldoPanel';panel.className='respaldo';panel.innerHTML='<div class="kicker">Respaldo</div><h2>¿Qué respalda tu dinero?</h2><p class="lead">Tu contrato es directamente con Allianz México.</p><div class="rp-stats"><div><strong>97 millones</strong><span>Clientes del grupo · cierre 2025</span></div><div><strong>Casi 70</strong><span>Países · grupo Allianz</span></div><div><strong>A+</strong><span>Fortaleza financiera superior · Allianz México · AM Best, 27/03/2026</span></div></div><p class="rp-src">Fuentes: <a href="https://www.allianz.com/en/about-us/company/products-services.html" target="_blank" rel="noopener noreferrer">Allianz Group (cifras al 31-dic-2025)</a> · <a href="https://www.businesswire.com/news/home/20260327986300/en/" target="_blank" rel="noopener noreferrer">AM Best, comunicado del 27-mar-2026</a>. Las calificaciones pueden cambiar.</p><div class="rp-points"><div><b>Contratación directa</b><p>Yo soy tu asesor. No recibo ni administro tus aportaciones.</p></div><div><b>Supervisión y solvencia</b><p>Las aseguradoras en México están sujetas a supervisión de la CNSF y a requisitos de reservas y capital.</p></div><div><b>Protección y rendimiento</b><p>El respaldo institucional no significa que el rendimiento de las inversiones esté garantizado. Los derechos y condiciones dependen de tu contrato.</p></div></div><button id="closeRespaldo" class="go">Volver a la asesoría</button>';root.append(panel);$('closeRespaldo').onclick=()=>panel.close()}panel.showModal()};
+  $('respaldo').onclick=mostrarAllianz;
 }
 function goAct(a){
   if(a>1&&!(S.edad&&S.pmt)){ // atajo: sin datos todavía, se piden ahí mismo
-    S.pendingAct=a;S.act=1;S.q=!S.edad?0:7;S.duda=false;render();return}
-  S.act=a;S.duda=false;S.step=0;S.chip=null;if(a>1&&!original('resultsView').classList.contains('active'))window.GaShell.openProposal();render();
+    S.pendingAct=a;S.act=1;S.q=!S.edad?0:7;render();return}
+  S.act=a;S.step=0;S.chip=null;if(a>1&&!original('resultsView').classList.contains('active'))window.GaShell.openProposal();render();
 }
 
 // ---------- columna izquierda ----------
@@ -100,8 +99,7 @@ function hist(){
 }
 function renderSide(){
   const sd=$('side');let h='';
-  if(S.duda){h=dudaHTML()}
-  else if(S.act===1){
+  if(S.act===1){
     if(S.q==='hola'){
       h='<div class="kicker">Bienvenida</div><h2>Hoy vamos a <em>dibujar tu retiro</em>, juntos.</h2>'+
         '<div class="path3"><div><i>1</i>Entendemos qué quieres resolver</div><div><i>2</i>Vemos tu número</div><div><i>3</i>Decides el siguiente paso</div></div>'+
@@ -122,7 +120,7 @@ function renderSide(){
     }
   }else if(S.act===2){h=numSide()}
   else h=decSide();
-  restoreNodes();sd.innerHTML=h;sd.classList.toggle('dk',S.act===2&&!S.duda);wireSide();mountOriginals();
+  restoreNodes();sd.innerHTML=h;sd.classList.toggle('dk',S.act===2);wireSide();mountOriginals();
 }
 function wireSide(){
   const sd=$('side');
@@ -151,6 +149,8 @@ function wireSide(){
   if($('verMeta'))$('verMeta').onclick=mostrarMeta;
   if($('toDec'))$('toDec').onclick=()=>goAct(3);
   if($('adj')){const sm=$('adj').querySelector('summary');sm.onclick=()=>{adjOpen=!$('adj').open;if(adjOpen&&$('isr')){isrOpen=false;$('isr').open=false}}}
+  if($('verFiscal'))$('verFiscal').onclick=()=>abrirRecurso(8,S.reg);
+  if($('verApertura'))$('verApertura').onclick=()=>abrirRecurso(10);
   if($('isr')){const sm=$('isr').querySelector('summary');sm.onclick=()=>{isrOpen=!$('isr').open;if(isrOpen&&$('adj')){adjOpen=false;$('adj').open=false}}}
   bind('cBruto','ing',1);
   // acto 3
@@ -163,8 +163,6 @@ function wireSide(){
     return;
   }
   S.dec=S.dec===b.dataset.dec?null:b.dataset.dec;if(S.dec)document.querySelector('[data-postcalc="decision"][data-value="'+({hoy:'today',agendar:'schedule',pensar:'think'}[S.dec])+'"]')?.click();render()});
-  if($('back'))$('back').onclick=()=>{S.duda=false;render()};
-  sd.querySelectorAll('[data-dq]').forEach(b=>b.onclick=()=>{S.dq=+b.dataset.dq<0?null:+b.dataset.dq;render()});
 }
 function nextQ(){
   if(S.pendingAct){if(!S.edad||!S.pmt){S.q=!S.edad?0:7;recalc();return}const a=S.pendingAct;S.pendingAct=null;recalc();goAct(a);return}
@@ -213,7 +211,7 @@ function stepsFor(){
   else if(S.reg==='93')s.push({k:'Desde los 60',sm:dateAt(M60)+' · 60 años',range:[M60-4,M60+4],at60:true,t:'Desde los 60 ya puedes <em>empezar a recibir</em>.',
     p:'Unos <b>'+money(calcMensual(D.fondo60))+'</b> al mes. Puede salir libre de impuestos si llevas 5 años en el plan.',fine:'El beneficio depende de la modalidad, los requisitos aplicables y la legislación vigente.'});
   s.push({k:'Tu retiro',sm:dateAt(TOTAL)+' · 65 años',range:[END,TOTAL],end:true,t:'A los 65 podrías recibir <em>'+money(calcMensual(D.fondo65))+'</em> al mes.',
-    p:sigue()?'A los 65 llevas <b>'+mill(D.fondo65)+'</b>. Como sigues aportando hasta los '+fin+', juntarías <b>'+mill(D.fondoFin)+'</b>: unos <b>'+money(calcMensual(D.fondoFin))+'</b> al mes desde entonces.'+(B?' Si cumples las condiciones del bono, a eso se suma <b>+'+money(calcMensual(B.a65))+'</b> al mes.':''):(S.edad+S.years<65?'Dejas de aportar a los '+(S.edad+S.years)+' y tu dinero sigue creciendo hasta los 65: juntas <b>':'Aportas hasta los 65 y juntas <b>')+mill(D.fondo65)+'</b>.'+(B?' Si cumples las condiciones del bono, a eso se suma <b>+'+money(calcMensual(D.fondo65)*B.a65/D.fondo65)+'</b> al mes.':''),fine:(sigue()?'La deducción después de los 65 depende de tu situación fiscal. ':'')+'Es una estimación. El dinero de '+(START.getFullYear()+65-S.edad)+' no vale lo mismo que el de hoy.'});
+    p:sigue()?'A los 65 llevas <b>'+mill(D.fondo65)+'</b>. Como sigues aportando hasta los '+fin+', juntarías <b>'+mill(D.fondoFin)+'</b>: unos <b>'+money(calcMensual(D.fondoFin))+'</b> al mes desde entonces.'+(B?' Si cumples las condiciones del bono, a eso se suma <b>+'+money(calcMensual(B.a65))+'</b> al mes.':''):(S.edad+S.years<65?'Dejas de aportar a los '+(S.edad+S.years)+' y tu dinero sigue creciendo hasta los 65: juntas <b>':'Aportas hasta los 65 y juntas <b>')+mill(D.fondo65)+'</b>.'+(B?' Si cumples las condiciones del bono, a eso se suma <b>+'+money(calcMensual(D.fondo65)*B.a65/D.fondo65)+'</b> al mes.':''),fine:(sigue()?'La deducción después de los 65 depende de tu situación fiscal. ':'')+'El monto proyectado no está garantizado. El dinero de '+(START.getFullYear()+65-S.edad)+' no vale lo mismo que el de hoy.'});
   if(B)s.push({k:'Tu bono',sm:Math.round(B.pct*100)+'% del primer año',range:[0,B.creditMonth],bono:true,t:'Tu constancia puede ser reconocida con el <em>Bono de Fidelidad</em>.',
     p:'Se forma con el '+Math.round(B.pct*100)+'% de lo que aportas el primer año ('+money(B.annual)+'): <b>'+money(B.inicial)+'</b>. Crece aparte y, al terminar tu plazo en '+dateAt(B.creditMonth)+', llegarían a tu fondo unos <b>'+money(B.acreditado)+'</b>. Para conservarlo: cumple tus aportaciones y evita retiros fuertes; si necesitas pausar, el periodo de descanso de hasta 12 meses lo respeta.',
     fine:'Sujeto a las condiciones del plan: esquema de aportaciones cumplido y saldo promedio de al menos 50% de lo comprometido. Estimación, no garantizada.'});
@@ -267,6 +265,7 @@ function numSide(){
     h='<div class="kicker">Paso '+S.step+' de '+St.length+'</div><h2>'+cur.t+'</h2><p class="lead">'+p+'</p>'+
       (cur.chips?'<div class="chips">'+CHIPS.map((c,i)=>'<button class="chip'+(S.chip===i?' on':'')+'" data-chip="'+i+'">'+c[0]+' '+c[1]+'</button>').join('')+'</div>':'')+
       (cur.ing?'<label class="ingl">Con un ingreso de $<input id="iIng" type="number" step="1000" value="'+(S.ing||'')+'"> al mes</label>':'')+
+      (cur.ing||cur.at60?'<button type="button" class="chip" id="verFiscal">Ver artículo '+S.reg+'</button>':'')+
       (cur.end?'<button type="button" class="chip" id="verMeta">¿Cuánto de tu retiro estás construyendo?</button>':'')+
       (cur.fine?'<p class="fine">'+cur.fine+'</p>':'');}
   const bad=S.pmt<minPmt(S.years);
@@ -287,24 +286,118 @@ function numSide(){
 // ---------- acto 3: tu decisión ----------
 function decSide(){
  const O=[['hoy','Iniciar hoy','Abrimos tu plan juntos, ahora.'],['agendar','Agendar la apertura','Elegimos el día para abrirlo.'],['ajustar','Quiero ajustar mi propuesta','Revisamos el monto o el plazo.'],['pensar','Necesito pensarlo','Acordamos cuándo te busco.']];
- return '<div class="kicker">Tu decisión</div><h2>¿Cómo quieres <em>seguir</em>?</h2>'+(S.meta?'<p class="lead">Querías: '+esc(displayAnswer('meta'))+'.</p>':'')+(S.condicion?'<p class="fine">Para ti es importante: '+esc(displayAnswer('condicion'))+'. ¿La propuesta lo respeta?</p>':'')+'<p class="lead">Con '+money(S.pmt)+' al mes, a los '+(sigue()?S.edad+Number(S.years):65)+' recibirías '+(D?money(calcMensual(sigue()?D.fondoFin:D.fondo65)):'—')+' al mes.</p><div class="dec">'+O.filter(o=>!S.dec||S.dec===o[0]).map(o=>'<button class="opt'+(S.dec===o[0]?' on':'')+'" data-dec="'+o[0]+'">'+o[1]+'<small>'+o[2]+'</small></button>').join('')+'</div><div id="decisionFields"></div>'+(S.dec?'<button class="link" data-dec="'+S.dec+'">← Ver las otras opciones</button>':'');
+ return '<div class="kicker">Tu decisión</div><h2>¿Cómo quieres <em>seguir</em>?</h2>'+(S.meta?'<p class="lead">Querías: '+esc(displayAnswer('meta'))+'.</p>':'')+(S.condicion?'<p class="fine">Para ti es importante: '+esc(displayAnswer('condicion'))+'. ¿La propuesta lo respeta?</p>':'')+'<p class="lead">Con '+money(S.pmt)+' al mes, a los '+(sigue()?S.edad+Number(S.years):65)+' podrías recibir '+(D?money(calcMensual(sigue()?D.fondoFin:D.fondo65)):'—')+' al mes.</p><button class="link" id="verApertura">¿Cómo se abre?</button><div class="dec">'+O.filter(o=>!S.dec||S.dec===o[0]).map(o=>'<button class="opt'+(S.dec===o[0]?' on':'')+'" data-dec="'+o[0]+'">'+o[1]+'<small>'+o[2]+'</small></button>').join('')+'</div><div id="decisionFields"></div>'+(S.dec?'<button class="link" data-dec="'+S.dec+'">← Ver las otras opciones</button>':'');
 }
 
 // ---------- dudas (biblioteca) ----------
-const DUDAS=['¿Qué pasa si necesito el dinero o dejo de pagar?','¿Es seguro? ¿Quién respalda?','¿Cómo funciona un PPR?','¿Cómo funciona el Art. 151?','¿Cómo funciona el Art. 93?','¿Y la volatilidad?','¿Cómo se abre?'];
-function dudaHTML(){
-  if(S.dq!=null)return '<div class="kicker">Tu duda</div><h2>'+DUDAS[S.dq]+'</h2><div id="responseBody"></div><div class="grow"></div><button class="link" data-dq="-1" id="dqb">← Otras dudas</button><div class="foot"><button class="go" id="back">Volver a donde íbamos</button></div>';
-  const condition=String(displayAnswer('condicion')||'').toLowerCase();
-  const preferred=/flexibilidad|acceso/.test(condition)?0:/seguridad|respaldo/.test(condition)?1:/fiscal/.test(condition)?(S.reg==='93'?4:S.reg==='151'?3:-1):/rendimiento|riesgo/.test(condition)?5:-1;
-  const ordered=DUDAS.map((d,i)=>({d,i})).filter(({i})=>i!==3&&i!==4||i===3&&S.reg==='151'||i===4&&S.reg==='93').sort((a,b)=>Number(b.i===preferred)-Number(a.i===preferred));
-  return '<div class="kicker">¿Tienes una duda?</div><h2>Resolvámosla <em>aquí mismo</em>.</h2><div class="opts">'+ordered.map(({d,i})=>'<button class="opt" data-dq="'+i+'">'+d+'</button>').join('')+'</div><div class="grow"></div><div class="foot"><button class="go" id="back">Volver a donde íbamos</button></div>';
+// Dudas opcionales. Abrirlas no reconstruye el formulario ni cambia el paso.
+function mostrarAllianz(){
+ let panel=$('respaldoPanel');
+ if(!panel){
+  panel=document.createElement('dialog');
+  panel.id='respaldoPanel';
+  panel.className='azMarca';
+  panel.setAttribute('aria-labelledby','azTitulo');
+  panel.innerHTML=`
+  <div class="azGrid">
+    <figure><img src="img/arena-munich.jpg" alt="Vista aérea del Allianz Arena en Múnich"><figcaption>Allianz Arena <span>Múnich, Alemania</span></figcaption></figure>
+    <section>
+      <img class="azLogo" src="img/logo-allianz.png" alt="Distribuidor autorizado Allianz">
+      <h2 id="azTitulo">¿Quién respalda tu plan?</h2>
+      <p>Tu contrato es con <b>Allianz México</b>. El grupo está presente en nuestro país desde 1987.</p>
+      <div class="azCifras"><div><strong>97 millones</strong>de clientes en el mundo</div><div><strong>Casi 70</strong>países con presencia del grupo</div></div>
+      <div class="azNota"><strong>A+</strong><div><b>¿Qué significa para ti?</b><p>AM Best es una agencia independiente que evalúa a las aseguradoras. Considera que Allianz México tiene una capacidad superior para cumplir sus compromisos con los asegurados.</p></div></div>
+      <div class="azDeporte"><svg viewBox="0 0 40 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3h9l8 15M34 3h-9l-8 15M6 3l9 16M34 3l-9 16"/><circle cx="20" cy="29" r="12"/><path d="m20 22 2 5 5 .3-4 3.4 1.3 5-4.3-2.8-4.3 2.8 1.3-5-4-3.4 5-.3Z" fill="currentColor" stroke="none"/></svg><div><b>Allianz en el deporte mundial</b><p>Es la aseguradora oficial de los Juegos Olímpicos y Paralímpicos, con una alianza que se extiende hasta 2032.</p></div></div>
+      <footer><details><summary>Fuentes y fechas</summary><div>
+        <a href="https://www.allianz.com.mx/quienes-somos/allianz-en-mexico.html">Allianz en México</a> · <a href="https://www.allianz.com/en/about-us/company/products-services.html">Cifras aproximadas del grupo, cierre de 2025</a> · <a href="https://news.ambest.com/PR/PressContent.aspx?altsrc=2&amp;refnum=37166">AM Best, 27 de marzo de 2026</a> (la calificación puede cambiar) · <a href="https://www.ambest.com/ratings/guide.pdf">Escala de calificaciones</a> · <a href="https://www.allianz.com/en/mediacenter/news/media-releases/250312-allianz-extends-worldwide-olympic-and-paralympic-partnership.html">Acuerdo olímpico y paralímpico</a> · <a href="https://commons.wikimedia.org/wiki/File:Allianz_Arena,_aerial_view.jpg">Fotografía de zoesch</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, encuadre adaptado.
+      </div></details><button id="closeRespaldo" type="button" autofocus>Volver a la asesoría</button></footer>
+    </section>
+  </div>`;
+  panel.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
+  panel.onkeydown=e=>e.stopPropagation();
+  root.append(panel);
+  $('closeRespaldo').onclick=()=>panel.close();
+ }
+ panel.querySelector('details').open=false;
+ panel.showModal();
+ panel.scrollTop=0;
+}
+
+const DUDAS=[
+ {tema:'Retiros',q:'¿Qué pasa si necesito mi dinero antes?',
+ a:'Desde el mes 19 podrías retirar parte del saldo disponible si tu plan lo permite. Cancelar antes del plazo puede costarte más. Revisemos cuánto recibirías después de cargos e impuestos.',
+ datos:[['Retiro parcial','Solo la parte disponible'],['Cancelación','Pide el cálculo antes de decidir']],extra:'Ver las etapas',slide:8},
+ {tema:'Aportaciones',q:'¿Qué pasa si ya no puedo seguir aportando?',
+ a:'Si no completas las primeras 18 mensualidades, tu plan puede cancelarse. Después, si cumples los requisitos, puedes solicitar una pausa de hasta 12 meses seguidos sin perder el bono.',
+ datos:[['Primeros 18 meses','Revisa las aportaciones pendientes'],['Después','Solicita la pausa antes de dejar de pagar']],extra:'Ver opciones del plan',slide:8},
+ {tema:'Inversión',q:'¿Qué pasa si el mercado baja?',
+ a:'Tu inversión puede valer menos. Si vendes en ese momento, recibes el valor de entonces, incluso al terminar el plan. El mercado puede recuperarse, pero nadie puede asegurarlo.',
+ datos:[['Precio de $100','$1,000 compran 10 unidades'],['Precio de $80','$1,000 compran 12.5 unidades']],nota:'Ejemplo ilustrativo sin cargos. Las 10 unidades anteriores ahora valen $800.',extra:'Ver dónde se invierte',slide:11},
+ {tema:'Costos',q:'¿Qué costos y comisiones tiene mi plan?',
+ a:'Hay cargos por administrar el plan y manejar tu inversión. Desde el mes 19 también hay un cargo fijo. Estos cobros y los cambios del mercado pueden hacer que tu saldo sea menor a lo aportado.',
+ datos:[['Mientras ahorras','Administración y gestión'],['Si retiras antes','Puede haber cargos adicionales']],extra:'Ver cargos y frecuencia',slide:13},
+ {tema:'Respaldo',q:'¿Qué tan protegido está mi dinero?',
+ a:'Tu contrato es con Allianz México. La Comisión Nacional de Seguros y Fianzas supervisa a las aseguradoras en México. En tu póliza puedes consultar qué compromisos asume Allianz contigo.',
+ datos:[['Tu aseguradora','Allianz México'],['Presencia en México','Desde 1987']],extra:'Ver respaldo Allianz',slide:5},
+ {tema:'Beneficiarios',q:'¿Qué pasa con mi dinero si fallezco?',
+ a:'Tus beneficiarios reciben el saldo sin el bono de fidelidad, menos las retenciones que correspondan. La póliza indica si hay un pago adicional y en qué casos aplica.',
+ datos:[['¿Quién recibe?','Las personas que designaste'],['¿Cómo se reparte?','Según los porcentajes que elegiste']],nota:'Ejemplo de reparto entre dos personas',reparto:true},
+ {tema:'Retiro',q:'¿Cómo voy a recibir mi dinero cuando me retire?',
+ a:'Al terminar la vigencia puedes revisar si te conviene mantener el dinero invertido, recibirlo en un solo pago o cobrarlo periódicamente. Las opciones dependen de tu póliza y de lo que esté disponible entonces.',
+ datos:[['Extender','Seguir invirtiendo'],['Pago único','Recibir el saldo'],['Pagos periódicos','Cobrar por etapas']],nota:'La mensualidad proyectada es un ejemplo, no una renta garantizada.'},
+ {tema:'Seguimiento',q:'¿Cómo puedo consultar y administrar mi dinero?',
+ a:'En el portal de Allianz puedes revisar tu saldo y tus estados de cuenta. Si quieres hacer un cambio, te acompaño a revisar qué puedes solicitar y cómo hacerlo.',
+ datos:[['Aportaciones','$24,000'],['Cambio neto','−$300'],['Saldo','$23,700']],nota:'Ejemplo ficticio de un estado de cuenta. El cambio neto incluye movimientos del mercado y cargos.',portal:true}
+];
+function abrirDudas(){
+ const panel=document.createElement('dialog');
+ panel.className='gbDudas';
+ panel.setAttribute('aria-labelledby','gbTitulo');
+ root.append(panel);
+ const condicion=String(displayAnswer('condicion')||'').toLowerCase();
+ const prioridad=/seguridad|respaldo/.test(condicion)?4:/rendimiento|riesgo/.test(condicion)?2:0;
+ const orden=DUDAS.map((_,i)=>i).sort((a,b)=>Number(b===prioridad)-Number(a===prioridad));
+ function vista(i){
+  const d=DUDAS[i];
+  panel.innerHTML='<header><span>'+ (d?d.tema:'¿Tienes una duda?')+'</span><button type="button" data-cerrar>Volver a la asesoría ×</button></header>'+
+   '<h2 tabindex="-1" id="gbTitulo">'+(d?d.q:'Resolvámosla aquí mismo.')+'</h2>'+
+   (d?'<p>'+d.a+'</p>'+
+    (d.portal?'<small>Ejemplo ficticio · Mi cuenta</small>':'')+
+    '<div class="gbDatos">'+d.datos.map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>'+
+    (d.nota?'<small>'+d.nota+'</small>':'')+
+    (d.reparto?'<div class="gbPartes"><b>60 %</b><b>40 %</b></div>':'')+
+    '<footer><button type="button" data-lista>← Otras dudas</button>'+
+    (d.extra?'<button type="button" data-recurso>'+d.extra+' →</button>':'')+'</footer>':
+    '<div class="gbLista">'+orden.map(n=>'<button type="button" data-dq="'+n+'"><span>'+DUDAS[n].tema+'</span>'+DUDAS[n].q+'</button>').join('')+'</div>');
+  panel.scrollTop=0;
+  panel.querySelector('h2').focus({preventScroll:true});
+  panel.querySelectorAll('[data-dq]').forEach(b=>b.onclick=()=>vista(Number(b.dataset.dq)));
+  panel.querySelector('[data-cerrar]').onclick=()=>panel.close();
+  if(d){
+   panel.querySelector('[data-lista]').onclick=()=>{vista();panel.querySelector('[data-dq="'+i+'"]').focus()};
+   if(d.extra)panel.querySelector('[data-recurso]').onclick=()=>{panel.close();if(d.slide===5)$('respaldo').click();else abrirRecurso(d.slide)};
+  }
+ }
+ panel.addEventListener('keydown',e=>e.stopPropagation());
+ panel.onclose=()=>panel.remove();
+ vista();panel.showModal();
+}
+function abrirRecurso(id,fiscal){
+ const host=original('gaSupportContent');
+ if(host)delete host.dataset.fiscalFilter;
+ window.GaOpenResponse(id);
+ if(fiscal)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(!original('gaResourcesPanel')?.classList.contains('show'))return;
+   window.GaSupport?.show('fiscal');
+   if(host)host.dataset.fiscalFilter=fiscal;
+ }));
 }
 
 // ---------- lienzo derecho ----------
 const WHY={'No depender de mis hijos':'para no depender de mis hijos','Aprovechar el tiempo':'aprovechando el tiempo','Hoy tengo capacidad':'porque hoy tengo capacidad','Dejar de improvisar':'para dejar de improvisar'};
 function renderCanvas(){
   // Bienvenida: las credenciales son lo primero que ve el cliente (Christian, 2026-12-08)
-  const cv=root.querySelector('.canvas'),hello=S.act===1&&S.q==='hola'&&!S.duda;
+  const cv=root.querySelector('.canvas'),hello=S.act===1&&S.q==='hola';
   let cr=cv.querySelector('.cred');
   if(!cr){cr=document.createElement('div');cr.className='cred';cr.innerHTML=
     '<figure><img src="img/christian-reconocimientos.jpg" alt="Christian García con sus reconocimientos Allianz"><figcaption>Reconocido por Allianz por ayudar a más personas a preparar su retiro.</figcaption></figure>'+
@@ -312,7 +405,6 @@ function renderCanvas(){
     '<div class="ver"><img src="img/qr-verificacion-cnsf.png" alt="QR de verificación CNSF"><div><span>Cédula CNSF</span><span>Agente Allianz</span><b>19225</b></div></div></div>';
     cv.appendChild(cr);cr.querySelector('#credentials').onclick=()=>original('gaOpenCredentials')?.click()}
   cr.hidden=!hello;cv.classList.toggle('hello',hello);
-  document.getElementById('gaLienzo')?.classList.toggle('l-reading',!!(S.duda&&S.dq!=null&&S.dq>=0));
   // tu porqué
   const w=$('why');
   if(S.meta||S.porque){const a=esc(displayAnswer('meta')||''),why=displayAnswer('porque'),b=why?esc(WHY[why]||why.toLowerCase()):'';
@@ -330,7 +422,7 @@ function renderCanvas(){
   if(D&&S.act===2&&active&&!active.end&&!active.bono){he.innerHTML='<small>Aportación mensual</small><b>'+money(S.pmt)+'</b><span>Tu estrategia · '+S.years+' años</span>';}else if(!active?.bono){he.querySelector('.bonus')?.remove()}
   root.classList.toggle('conceptual',!!(active&&(active.hitos||active.chips||active.refund||active.wave||active.range[1]===18)));
   // pasos (solo en el acto 2)
-  const sp=$('steps'),St=S.act===2&&!S.duda?stepsFor():[];
+  const sp=$('steps'),St=S.act===2?stepsFor():[];
   sp.style.display=St.length?'':'none';sp.style.setProperty('--n',St.length);
   if(St.length){sp.innerHTML='<button class="nav" id="prev">‹</button>'+St.map((s,i)=>'<button class="step'+(S.step===i+1?' on':S.step>i+1?' done':'')+'" data-s="'+(i+1)+'"><span class="n">'+(i+1)+'</span><span><b>'+s.k+'</b><small>'+s.sm+'</small></span></button>').join('')+'<button class="nav" id="next">›</button>';
     sp.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>goStep(S.step===+b.dataset.s?0:+b.dataset.s));
@@ -338,7 +430,7 @@ function renderCanvas(){
   requestAnimationFrame(drawChart);
 }
 function goStep(n){const L=stepsFor().length;S.step=Math.max(0,Math.min(L,n));S.chip=null;render()}
-document.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||S.act!==2||S.duda)return;if(e.key==='ArrowRight')goStep(S.step+1);if(e.key==='ArrowLeft')goStep(S.step-1)});
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||S.act!==2)return;if(e.key==='ArrowRight')goStep(S.step+1);if(e.key==='ArrowLeft')goStep(S.step-1)});
 
 // ===================== gráfica =====================
 let W,H,PL=74,PR=36,PT=44,PB=64,TOTAL,END,X,Y;
@@ -357,7 +449,7 @@ function drawChart(){
   const sv=$('svg'),box=sv.getBoundingClientRect();W=Math.max(300,Math.round(box.width));H=Math.max(200,Math.round(box.height));sv.setAttribute('viewBox','0 0 '+W+' '+H);
   const age=S.edad||null;TOTAL=age?(65-age)*12:360;END=Math.min(S.years*12,TOTAL);X=m=>PL+(W-PL-PR)*m/TOTAL;
   const base=H-PB;let g='';$('legend').innerHTML='';
-  if(!D||S.act<2||(S.act===2&&!S.step&&!S.duda)){ // lienzo en blanco: la cifra y la curva se revelan al entrar a «Tu número»
+  if(!D||S.act<2||(S.act===2&&!S.step)){ // lienzo en blanco: la cifra y la curva se revelan al entrar a «Tu número»
     Y=v=>base;g+='<g class="axis"><line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+base+'" y2="'+base+'" style="stroke:#6d8aa3"/>';
     if(age){g+='<text x="'+X(0)+'" y="'+(base+22)+'">Hoy · '+age+' años</text><text x="'+X(TOTAL)+'" y="'+(base+22)+'" text-anchor="end">65 años</text>';
       g+='<text x="'+((PL+W-PR)/2)+'" y="'+(base+(W<520?46:22))+'" text-anchor="middle" style="font-weight:800;fill:#f1d59c">'+(65-age)+' años para construir tu retiro</text>';
@@ -366,7 +458,7 @@ function drawChart(){
       g+='<circle cx="'+X(0)+'" cy="'+base+'" r="8" fill="#d9b875" stroke="#fff" stroke-width="3"/><circle cx="'+X(TOTAL)+'" cy="'+base+'" r="8" fill="#0d2136" stroke="#d9b875" stroke-width="3"/>'}
     g+='</g><text x="'+((PL+W-PR)/2)+'" y="'+(PT+(base-PT)*(W<520?.15:.5))+'" text-anchor="middle" style="font-size:'+(W<520?16:22)+'px;font-weight:700;fill:#8fa8bd">'+(age?'Aquí vamos a dibujar tu retiro':'Empecemos por tu edad')+'</text>';
     sv.innerHTML=g;return}
-  const St=S.act===2&&!S.duda?stepsFor():[],cur=S.step?St[S.step-1]:null;
+  const St=S.act===2?stepsFor():[],cur=S.step?St[S.step-1]:null;
   // Lienzo educativo: geometría sin escala financiera.
   if(cur&&(cur.range[1]===18||cur.chips)){
     if(cur.chips)showDetail('flex',S.chip==null?'<b>Toca una opción</b><span>para ver cómo funciona en tu póliza.</span>':'<b>'+esc(CHIPS[S.chip][1])+'</b><span>'+esc(CHIPS[S.chip][2])+(S.chip===3?' '+(S.reg==='151'?'Para que salga libre de impuestos, retira desde los 65 (hasta 15 UMAs al año).':'Para que salga libre de impuestos, retira desde los 60 y con 5 años en el plan.'):'')+'</span><i>'+esc(CHIPS[S.chip][3])+' · Condiciones Generales OptiMaxx plus</i>');
@@ -526,15 +618,6 @@ function mountOriginals(){
   }
   const go=document.createElement('button');go.className='go';go.textContent=S.dec==='pensar'?'Guardar y continuar':'Continuar →';go.onclick=()=>{if(S.dec==='hoy'&&!window.GA_FLOW_CLASSIC&&window.GaFicha){window.GaFicha.open();return}original('gaPostCalcContinue').click();if(original('gaPreopenView')?.style.display!=='none')suspend()};target.append(go);
  }
- if($('responseBody')&&S.dq!=null){
-  // Toda respuesta se abre en la vista amplia (misma de la biblioteca) y el panel vuelve a la lista de dudas.
-  const slides=[8,5,4,8,8,11,10],dq=S.dq,host=()=>original('gaSupportContent');
-  window.GaOpenResponse?.(slides[dq]);
-  if(dq===3||dq===4)requestAnimationFrame(()=>requestAnimationFrame(()=>{window.GaSupport?.show('fiscal');if(host())host().dataset.fiscalFilter=dq===3?'151':'93'}));
-  else if(host())delete host().dataset.fiscalFilter;
-  $('responseBody').textContent='';
-  setTimeout(()=>{if(S.dq===dq){S.dq=null;render()}},0);
- }
 }
 function suspend(){restoreNodes();root.hidden=true;document.body.classList.remove('ga-lienzo')}
 function activate(){if(window.GA_FLOW_CLASSIC)return;root.hidden=false;document.body.classList.add('ga-lienzo');recalc()}
@@ -546,9 +629,8 @@ function bootKnown(){
  for(const [k,v] of Object.entries({dolor:d.dolor,meta:d.meta,porque:d.porque,condicion:d.condicion,freno:d.freno}))if(!read(k))S[k]=join(v);
  S.q='hola';recalc();
 }
-$('duda').onclick=()=>{S.duda=!S.duda;S.dq=null;render()};
-$('side').addEventListener('click',e=>{if(e.target.id==='dqb'){S.dq=null;render()}});
-const actions=[['Iniciar captura',()=>window.GaFicha?.open()],['Modo celular',()=>{root.classList.toggle('cellular');root.querySelector('.stage').classList.toggle('cellular')}],['Copiar resumen para WhatsApp',()=>navigator.clipboard?.writeText(window.GaThreeActs.summary())],['Más ajustes',()=>{suspend();window.GaPresentation?.focusInputs()}],['Ver detalle',()=>{suspend();window.GaLayout?.select('gap')}],['Abrir panel del asesor',()=>original('gaAdvisorPanelButton')?.click()],['Recursos',()=>{S.duda=true;render()}]];
+$('duda').onclick=abrirDudas;
+const actions=[['Iniciar captura',()=>window.GaFicha?.open()],['Modo celular',()=>{root.classList.toggle('cellular');root.querySelector('.stage').classList.toggle('cellular')}],['Copiar resumen para WhatsApp',()=>navigator.clipboard?.writeText(window.GaThreeActs.summary())],['Más ajustes',()=>{suspend();window.GaPresentation?.focusInputs()}],['Ver detalle',()=>{suspend();window.GaLayout?.select('gap')}],['Abrir panel del asesor',()=>original('gaAdvisorPanelButton')?.click()],['Recursos',abrirDudas],['¿Cómo funciona un PPR?',()=>abrirRecurso(4)]];
 for(const [label,fn] of actions){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('lMenu').open=false;fn()};$('lMenuItems').append(b)}
 const returnButton=document.createElement('button');returnButton.id='gaReturnLienzo';returnButton.className='btn-light';returnButton.textContent='Volver a donde íbamos';returnButton.onclick=activate;document.querySelector('.calculator-heading')?.append(returnButton);
 original('gaFlowToggle')?.addEventListener('click',()=>{if(window.GA_FLOW_CLASSIC)suspend();else activate()});
@@ -559,7 +641,7 @@ new MutationObserver(()=>{if(window.GA_FLOW_CLASSIC)return;if(original('resultsV
 document.addEventListener('ga:projection-updated',()=>{if(!busy&&!root.hidden){D=S.edad&&S.pmt?{...reportState,dev1:reportState.devolucionFiscalPrimerAnoVista,impacto65:reportState.impactoISR65,sug:reportState.pmtSugerido,infl:reportState.infl}:null;render()}});
 window.addEventListener('resize',()=>{if(!root.hidden)drawChart()});
 document.addEventListener('change',e=>{if(root.hidden||root.contains(e.target)||busy)return;if(Object.values(fields).includes(e.target.id))setTimeout(()=>{if(!busy&&!root.hidden)recalc()},0)});
-function showSummary(){S.act=1;S.duda=false;S.step=0;S.q='hola';recalc()}
+function showSummary(){S.act=1;S.step=0;S.q='hola';recalc()}
 window.GaLienzo={get act(){return S.act},get step(){return S.step},get question(){return S.q},goAct,goStep,render,recalc,activate,suspend,bootKnown,showSummary};
 original('gaCredentialsModal')&&document.body.append(original('gaCredentialsModal'));
 if(window.GaV2){const old=window.GaV2.boot;window.GaV2.boot=function(){old();bootKnown();if(window.GaV2._state.resume)suspend()}}
